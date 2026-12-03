@@ -1,0 +1,170 @@
+solid 21_lightning2
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex -5 18 0
+      vertex 3 6 0
+      vertex 8 18 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex -5 18 0
+      vertex 10 6 0
+      vertex 3 6 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex -5 18 0
+      vertex -7 -18 0
+      vertex 10 6 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex -5 18 0
+      vertex -1 -2 0
+      vertex -7 -18 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex -5 18 0
+      vertex -9 -2 0
+      vertex -1 -2 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex -5 18 3.0
+      vertex 8 18 3.0
+      vertex 3 6 3.0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex -5 18 3.0
+      vertex 3 6 3.0
+      vertex 10 6 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -0.0 -1.0
+    outer loop
+      vertex -5 18 3.0
+      vertex 10 6 3.0
+      vertex -7 -18 3.0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex -5 18 3.0
+      vertex -7 -18 3.0
+      vertex -1 -2 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -0.0 -1.0
+    outer loop
+      vertex -5 18 3.0
+      vertex -1 -2 3.0
+      vertex -9 -2 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -1.0 0.0
+    outer loop
+      vertex -5 18 0
+      vertex 8 18 0
+      vertex 8 18 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -1.0 0.0
+    outer loop
+      vertex -5 18 0
+      vertex 8 18 3.0
+      vertex -5 18 3.0
+    endloop
+  endfacet
+  facet normal -0.9230769230769231 0.38461538461538464 0.0
+    outer loop
+      vertex 8 18 0
+      vertex 3 6 0
+      vertex 3 6 3.0
+    endloop
+  endfacet
+  facet normal -0.9230769230769231 0.38461538461538464 0.0
+    outer loop
+      vertex 8 18 0
+      vertex 3 6 3.0
+      vertex 8 18 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -1.0 0.0
+    outer loop
+      vertex 3 6 0
+      vertex 10 6 0
+      vertex 10 6 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -1.0 0.0
+    outer loop
+      vertex 3 6 0
+      vertex 10 6 3.0
+      vertex 3 6 3.0
+    endloop
+  endfacet
+  facet normal -0.816024481101655 0.5780173407803391 0.0
+    outer loop
+      vertex 10 6 0
+      vertex -7 -18 0
+      vertex -7 -18 3.0
+    endloop
+  endfacet
+  facet normal -0.816024481101655 0.5780173407803391 0.0
+    outer loop
+      vertex 10 6 0
+      vertex -7 -18 3.0
+      vertex 10 6 3.0
+    endloop
+  endfacet
+  facet normal 0.9363291775690445 -0.3511234415883917 0.0
+    outer loop
+      vertex -7 -18 0
+      vertex -1 -2 0
+      vertex -1 -2 3.0
+    endloop
+  endfacet
+  facet normal 0.9363291775690445 -0.3511234415883917 0.0
+    outer loop
+      vertex -7 -18 0
+      vertex -1 -2 3.0
+      vertex -7 -18 3.0
+    endloop
+  endfacet
+  facet normal 0.0 1.0 0.0
+    outer loop
+      vertex -1 -2 0
+      vertex -9 -2 0
+      vertex -9 -2 3.0
+    endloop
+  endfacet
+  facet normal 0.0 1.0 0.0
+    outer loop
+      vertex -1 -2 0
+      vertex -9 -2 3.0
+      vertex -1 -2 3.0
+    endloop
+  endfacet
+  facet normal 0.9805806756909201 -0.19611613513818402 0.0
+    outer loop
+      vertex -9 -2 0
+      vertex -5 18 0
+      vertex -5 18 3.0
+    endloop
+  endfacet
+  facet normal 0.9805806756909201 -0.19611613513818402 0.0
+    outer loop
+      vertex -9 -2 0
+      vertex -5 18 3.0
+      vertex -9 -2 3.0
+    endloop
+  endfacet
+endsolid 21_lightning2

@@ -1,0 +1,50 @@
+[
+    {
+        "name": "crown",
+        "file": "stl/crown.stl"
+    },
+    {
+        "name": "diamond",
+        "file": "stl/diamond.stl"
+    },
+    {
+        "name": "gear",
+        "file": "stl/gear.stl"
+    },
+    {
+        "name": "heart",
+        "file": "stl/heart.stl"
+    },
+    {
+        "name": "korean_ribbon",
+        "file": "stl/korean_ribbon.stl"
+    },
+    {
+        "name": "lightning",
+        "file": "stl/lightning.stl"
+    },
+    {
+        "name": "moon",
+        "file": "stl/moon.stl"
+    },
+    {
+        "name": "ribbon",
+        "file": "stl/ribbon.stl"
+    },
+    {
+        "name": "sparkle",
+        "file": "stl/sparkle.stl"
+    },
+    {
+        "name": "star_4point",
+        "file": "stl/star_4point.stl"
+    },
+    {
+        "name": "star_5point",
+        "file": "stl/star_5point.stl"
+    },
+    {
+        "name": "star_6point",
+        "file": "stl/star_6point.stl"
+    }
+]

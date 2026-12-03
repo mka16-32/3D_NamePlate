@@ -1,0 +1,142 @@
+solid 14_kite
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex 0 20 0
+      vertex 8 -14 0
+      vertex 13 4 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex 0 20 0
+      vertex 0 -20 0
+      vertex 8 -14 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex 0 20 0
+      vertex -8 -14 0
+      vertex 0 -20 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 1.0
+    outer loop
+      vertex 0 20 0
+      vertex -13 4 0
+      vertex -8 -14 0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex 0 20 3.0
+      vertex 13 4 3.0
+      vertex 8 -14 3.0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex 0 20 3.0
+      vertex 8 -14 3.0
+      vertex 0 -20 3.0
+    endloop
+  endfacet
+  facet normal 0.0 -0.0 -1.0
+    outer loop
+      vertex 0 20 3.0
+      vertex 0 -20 3.0
+      vertex -8 -14 3.0
+    endloop
+  endfacet
+  facet normal 0.0 0.0 -1.0
+    outer loop
+      vertex 0 20 3.0
+      vertex -8 -14 3.0
+      vertex -13 4 3.0
+    endloop
+  endfacet
+  facet normal -0.7761140001162655 -0.6305926250944658 0.0
+    outer loop
+      vertex 0 20 0
+      vertex 13 4 0
+      vertex 13 4 3.0
+    endloop
+  endfacet
+  facet normal -0.7761140001162655 -0.6305926250944658 0.0
+    outer loop
+      vertex 0 20 0
+      vertex 13 4 3.0
+      vertex 0 20 3.0
+    endloop
+  endfacet
+  facet normal -0.9635179096299405 0.2676438637860946 0.0
+    outer loop
+      vertex 13 4 0
+      vertex 8 -14 0
+      vertex 8 -14 3.0
+    endloop
+  endfacet
+  facet normal -0.9635179096299405 0.2676438637860946 0.0
+    outer loop
+      vertex 13 4 0
+      vertex 8 -14 3.0
+      vertex 13 4 3.0
+    endloop
+  endfacet
+  facet normal -0.6 0.8 0.0
+    outer loop
+      vertex 8 -14 0
+      vertex 0 -20 0
+      vertex 0 -20 3.0
+    endloop
+  endfacet
+  facet normal -0.6 0.8 0.0
+    outer loop
+      vertex 8 -14 0
+      vertex 0 -20 3.0
+      vertex 8 -14 3.0
+    endloop
+  endfacet
+  facet normal 0.6 0.8 0.0
+    outer loop
+      vertex 0 -20 0
+      vertex -8 -14 0
+      vertex -8 -14 3.0
+    endloop
+  endfacet
+  facet normal 0.6 0.8 0.0
+    outer loop
+      vertex 0 -20 0
+      vertex -8 -14 3.0
+      vertex 0 -20 3.0
+    endloop
+  endfacet
+  facet normal 0.9635179096299405 0.2676438637860946 0.0
+    outer loop
+      vertex -8 -14 0
+      vertex -13 4 0
+      vertex -13 4 3.0
+    endloop
+  endfacet
+  facet normal 0.9635179096299405 0.2676438637860946 0.0
+    outer loop
+      vertex -8 -14 0
+      vertex -13 4 3.0
+      vertex -8 -14 3.0
+    endloop
+  endfacet
+  facet normal 0.7761140001162655 -0.6305926250944658 0.0
+    outer loop
+      vertex -13 4 0
+      vertex 0 20 0
+      vertex 0 20 3.0
+    endloop
+  endfacet
+  facet normal 0.7761140001162655 -0.6305926250944658 0.0
+    outer loop
+      vertex -13 4 0
+      vertex 0 20 3.0
+      vertex -13 4 3.0
+    endloop
+  endfacet
+endsolid 14_kite

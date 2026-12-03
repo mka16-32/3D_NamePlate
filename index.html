@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3Dネームプレート作成ツール</title>
+
+    <!-- Driver.js (CDN) -->
+    <!-- Driver.js の CSS（スタイル） -->
+    <link rel="stylesheet" href="lib/driver.css" />
+
+    <!-- Driver.js の JS（本体） -->
+    <script src="lib/driver.js.iife.js"></script>
+    <script src="lib/jszip.min.js"></script>
+    <script src="lib/3MFExporter.js"></script>
+
+    <script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js",
+    "three/examples/jsm/": "./lib/jsm/"
+  }
+}
+</script>
+
+    <link rel="stylesheet" href="css/daisyui.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="lib/tailwind.js"></script>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+
+    <!-- 左側：3Dキャンバス表示エリア -->
+    <div id="canvas-container" class="relative flex-1 h-full bg-slate-900">
+
+        <!-- Blender風 右上フローティング・トランスフォームパネル -->
+        <div id="transformFloatingPanel"
+            class="hidden absolute top-3 right-3 z-20 w-60 bg-base-200/85 backdrop-blur-md border border-base-content/20 rounded-xl shadow-xl p-3 select-none">
+
+            <!-- ヘッダー（折りたたみ・リセット） -->
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-base-content/15">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
+                    <span id="selectedPartName" class="text-xs font-bold truncate">
+                        パーツ未選択
+                    </span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="resetPartPosBtn" type="button" class="btn btn-ghost btn-xs px-1.5 text-[11px]"
+                        title="位置をリセット">
+                        戻す
+                    </button>
+                    <button id="toggleTransformPanelBtn" type="button" class="btn btn-ghost btn-xs px-1.5 text-xs"
+                        title="開閉">
+                        ▾
+                    </button>
+                </div>
+            </div>
+
+            <!-- スライダー本体 -->
+            <div id="transformPanelBody" class="space-y-2.5">
+                <!-- 位置 (Location) -->
+                <div>
+                    <div class="text-[11px] font-bold text-base-content/70 mb-1">位置 (Location)</div>
+
+                    <!-- X -->
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-bold text-error w-4">X</span>
+                        <input type="range" id="partPosXInput" min="-100" max="100" step="0.5" value="0"
+                            class="range range-xs range-error flex-1" />
+                        <span id="partPosXValue" class="font-mono text-[11px] w-12 text-right">0.0mm</span>
+                    </div>
+
+                    <!-- Y -->
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs font-bold text-success w-4">Y</span>
+                        <input type="range" id="partPosYInput" min="-100" max="100" step="0.5" value="0"
+                            class="range range-xs range-success flex-1" />
+                        <span id="partPosYValue" class="font-mono text-[11px] w-12 text-right">0.0mm</span>
+                    </div>
+
+                    <!-- Z -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-info w-4">Z</span>
+                        <input type="range" id="partPosZInput" min="-30" max="30" step="0.5" value="0"
+                            class="range range-xs range-info flex-1" />
+                        <span id="partPosZValue" class="font-mono text-[11px] w-12 text-right">0.0mm</span>
+                    </div>
+                </div>
+
+                <!-- 回転 (X) -->
+                <div class="form-control">
+                    <div class="flex justify-between text-xs mb-0.5">
+                        <span>回転 (X)</span>
+                        <span id="partRotXValue" class="font-mono text-primary">0°</span>
+                    </div>
+                    <input type="range" id="partRotXInput" min="-180" max="180" step="1" value="0"
+                        class="range range-xs range-primary" />
+                </div>
+
+                <!-- 回転 (Y) -->
+                <div class="form-control">
+                    <div class="flex justify-between text-xs mb-0.5">
+                        <span>回転 (Y)</span>
+                        <span id="partRotYValue" class="font-mono text-primary">0°</span>
+                    </div>
+                    <input type="range" id="partRotYInput" min="-180" max="180" step="1" value="0"
+                        class="range range-xs range-primary" />
+                </div>
+
+                <!-- 回転 (Z) -->
+                <div class="form-control">
+                    <div class="flex justify-between text-xs mb-0.5">
+                        <span>回転 (Z)</span>
+                        <span id="partRotZValue" class="font-mono text-primary">0°</span>
+                    </div>
+                    <input type="range" id="partRotZInput" min="-180" max="180" step="1" value="0"
+                        class="range range-xs range-primary" />
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- 右側：操作サイドパネル -->
+    <!-- ================================= -->
+    <aside class="side-panel w-80 h-full bg-base-200 border-l border-base-300 flex overflow-hidden">
+
+        <!-- ================================= -->
+        <!-- 縦型タブナビゲーション -->
+        <!-- ================================= -->
+        <nav class="side-tab-nav w-[82px] shrink-0 bg-base-300 border-r border-base-300">
+
+            <button type="button" class="side-tab-btn is-active" data-side-tab="text">
+                <span class="side-tab-icon">A</span>
+                <span class="side-tab-label">文字</span>
+            </button>
+
+            <button type="button" class="side-tab-btn" data-side-tab="size">
+                <span class="side-tab-icon">↔</span>
+                <span class="side-tab-label">サイズ</span>
+            </button>
+
+            <button type="button" class="side-tab-btn" data-side-tab="parts">
+                <span class="side-tab-icon">◆</span>
+                <span class="side-tab-label">パーツ</span>
+            </button>
+
+            <button type="button" class="side-tab-btn" data-side-tab="export">
+                <span class="side-tab-icon">⇩</span>
+                <span class="side-tab-label">書き出し</span>
+            </button>
+
+            <button type="button" class="side-tab-btn" data-side-tab="settings">
+                <span class="side-tab-icon">⚙</span>
+                <span class="side-tab-label">設定</span>
+            </button>
+
+            <!-- 一番下のヘルプ -->
+            <button type="button" class="side-tab-help" id="startGuideBtn">
+                <span class="side-tab-icon">?</span>
+                <span class="side-tab-label">ヘルプ</span>
+            </button>
+
+        </nav>
+
+
+        <!-- ================================= -->
+        <!-- タブ内容 -->
+        <!-- ================================= -->
+        <div class="side-tab-content flex-1 min-w-0 overflow-y-auto">
+
+
+            <!-- ================================= -->
+            <!-- 文字 -->
+            <!-- ================================= -->
+            <section class="side-tab-panel is-active" data-side-panel="text">
+
+                <!-- スマホ警告 -->
+                <div class="block lg:hidden p-3 mb-4 bg-warning/15 border border-warning/40 rounded-lg">
+
+                    <div class="flex items-center gap-2 text-warning text-xs font-bold">
+
+                        <span>⚠️</span>
+
+                        <span>
+                            スマートフォンや縦画面では3D操作画面が見づらい場合があります。
+                            PC等の横長画面でのご利用を推奨します。
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- 文字・フォント -->
+                <div id="NameInput" class="border-t-2 border-primary/60 pt-3">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <span class="w-2 h-2 rounded-full bg-primary"></span>
+
+                        <span class="text-sm font-bold text-primary">
+                            文字・フォント
+                        </span>
+
+                    </div>
+
+
+                    <!-- テキスト入力 -->
+                    <div id="inputText">
+                        <div class="form-control">
+
+                            <label class="label">
+                                <span class="label-text">
+                                    表示する文字
+                                </span>
+                            </label>
+
+                            <textarea id="textInput"
+                                class="textarea textarea-bordered textarea-primary w-full resize-none" rows="3"
+                                placeholder="文字を入力してください">NAME</textarea>
+
+                        </div>
+                    </div>
+
+                    <!-- フォント選択 -->
+                    <div id="fontDropdownBtn">
+                        <div class="form-control w-full mt-4">
+
+                            <label class="label">
+                                <span class="label-text">
+                                    フォントを選択
+                                </span>
+                            </label>
+
+                            <div class="dropdown w-full">
+
+                                <div tabindex="0" role="button" id="fontDropdownBtn"
+                                    class="btn btn-outline btn-primary w-full justify-between">
+
+                                    <span id="selectedFontLabel">
+                                        Helvetiker (デフォルト)
+                                    </span>
+
+                                    <span>▾</span>
+
+                                </div>
+
+                                <ul id="fontDropdownMenu" tabindex="0"
+                                    class="dropdown-content z-[10] menu p-2 shadow bg-base-200 rounded-box w-full mt-1 max-h-60 overflow-y-auto flex-nowrap">
+                                </ul>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- 文字揃え -->
+                    <div id="textAlignment" class="form-control mt-3">
+
+                        <label class="label">
+                            <span class="label-text">
+                                文字の揃え方
+                            </span>
+                        </label>
+
+                        <div class="join w-full">
+
+                            <button type="button" class="btn join-item flex-1" data-text-align="left">
+                                左
+                            </button>
+
+                            <button type="button" class="btn join-item flex-1 btn-primary" data-text-align="center">
+                                中央
+                            </button>
+
+                            <button type="button" class="btn join-item flex-1" data-text-align="right">
+                                右
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 行間 -->
+                    <div id="lineSpacing" class="form-control mt-3">
+
+                        <label class="label">
+
+                            <span class="label-text">
+                                行間
+                            </span>
+
+                            <span id="lineSpacingValue" class="label-text-alt">
+                                1.2
+                            </span>
+
+                        </label>
+
+                        <input type="range" id="lineSpacingInput" min="0.5" max="3.0" step="0.1" value="1.2"
+                            class="range range-primary" />
+
+                    </div>
+
+                </div>
+
+                <!-- フォントプレビュー -->
+                <div class="form-control w-full mt-4">
+
+                    <label class="label">
+
+                        <span class="label-text text-xs text-base-content/50">
+                            フォント プレビュー
+                        </span>
+
+                    </label>
+
+                    <div class="p-4 bg-base-200 rounded-lg border border-primary/30
+                           text-center min-h-[60px]
+                           flex items-center justify-center overflow-hidden">
+
+                        <span id="fontPreviewText" class="text-2xl font-bold tracking-wide">
+                            あいうえお 12345 ABCDE
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- プレート切替 -->
+                <div id="plate">
+                    <div id="plateToggleContainer" class="form-control mt-4">
+
+                        <label class="label cursor-pointer">
+
+                            <span class="label-text">
+                                土台プレートあり
+                            </span>
+
+                            <input type="checkbox" id="plateToggle" class="toggle toggle-primary" checked />
+
+                        </label>
+
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- サイズ -->
+            <!-- ================================= -->
+            <section class="side-tab-panel" data-side-panel="size">
+
+                <div id="ScaleSlider" class="border-t-2 border-secondary/60 pt-3">
+
+                    <div id="sizeSettings">
+                        <div class="flex items-center gap-2 mb-2">
+
+                            <span class="w-2 h-2 rounded-full bg-secondary"></span>
+
+                            <span class="text-sm font-bold text-secondary">
+                                サイズ・形状
+                            </span>
+
+                        </div>
+
+
+                        <!-- 文字の厚み -->
+                        <div class="form-control w-full max-w-xs mb-3">
+
+                            <label class="label">
+
+                                <span class="label-text">
+                                    文字の厚み (mm)
+                                </span>
+
+                                <span id="textDepthValue" class="label-text-alt text-secondary">
+                                    1.5
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="textDepthInput" min="0.5" max="5.0" step="0.1" value="1.5"
+                                class="range range-xs range-secondary" />
+
+                        </div>
+
+
+                        <!-- プレートの厚み -->
+                        <div class="form-control w-full max-w-xs mb-3">
+
+                            <label class="label">
+
+                                <span class="label-text">
+                                    プレートの厚み (mm)
+                                </span>
+
+                                <span id="plateDepthValue" class="label-text-alt text-secondary">
+                                    3.0
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="plateDepthInput" min="1.0" max="10.0" step="0.5" value="3.0"
+                                class="range range-xs range-secondary" />
+
+                        </div>
+
+
+                        <!-- 全体スケール -->
+                        <div class="form-control w-full max-w-xs mb-3">
+
+                            <label class="label">
+
+                                <span class="label-text">
+                                    全体のスケール (倍率)
+                                </span>
+
+                                <span id="scaleValue" class="label-text-alt text-secondary">
+                                    1.0x
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="scaleInput" min="0.5" max="5.0" step="0.1" value="1.0"
+                                class="range range-xs range-secondary" />
+
+                        </div>
+
+
+                        <!-- フチ余白 -->
+                        <div class="form-control w-full max-w-xs mb-3">
+
+                            <label class="label">
+
+                                <span class="label-text">
+                                    文字からのフチ余白
+                                </span>
+
+                                <span id="paddingValue" class="label-text-alt text-secondary">
+                                    3.0
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="paddingInput" min="1.0" max="10.0" step="0.5" value="3.0"
+                                class="range range-xs range-secondary" />
+
+                        </div>
+
+
+                        <!-- 角丸 -->
+                        <div class="form-control w-full max-w-xs mb-3">
+
+                            <label class="label">
+
+                                <span class="label-text">
+                                    プレートの角丸
+                                </span>
+
+                                <span id="radiusValue" class="label-text-alt text-secondary">
+                                    2.0
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="radiusInput" min="0.1" max="8.0" step="0.1" value="2.0"
+                                class="range range-xs range-secondary" />
+
+                        </div>
+
+
+                        <!-- 寸法 -->
+                        <div class="stat p-3 bg-secondary/10
+                           border border-secondary/30 rounded-box">
+
+                            <div class="stat-title text-xs">
+                                完成寸法 (W × H × D)
+                            </div>
+
+                            <div id="dimensionDisplay" class="stat-value text-base text-secondary whitespace-nowrap">
+                            </div>
+
+                        </div>
+
+                        <div class="form-control mt-3">
+                            <label class="label cursor-pointer justify-between py-1">
+                                <span class="label-text">
+                                    選択中以外を半透明にする
+                                </span>
+                                <input type="checkbox" id="dimUnselectedObjects" class="toggle toggle-secondary" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="colorSettings">
+                        <!-- カラーパレット -->
+                        <div class="border-t-2 border-secondary/60 pt-3 mt-3">
+
+                            <div class="flex items-center gap-2 mb-2">
+
+                                <span class="w-2 h-2 rounded-full bg-secondary"></span>
+
+                                <span class="text-sm font-bold text-secondary">
+                                    カラーパレット
+                                </span>
+
+                            </div>
+
+
+
+                            <div class="card bg-base-200 border border-base-300 shadow-sm">
+
+                                <div class="card-body p-3">
+
+                                    <div class="grid grid-cols-[auto_1fr] gap-2 items-center">
+
+                                        <button id="colorPickerButton" type="button"
+                                            class="btn btn-square border border-base-300 p-1" title="色を選択">
+                                            <span id="colorPreview"
+                                                class="w-full h-full rounded-btn border border-base-content/20"></span>
+                                        </button>
+
+
+                                        <input type="text" id="colorHexInput" value="#00A8FF" maxlength="7"
+                                            class="input input-bordered input-sm w-full min-w-0 font-mono uppercase"
+                                            placeholder="#000000" />
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div id="colorPallet">
+                            <div class="label pb-1 pt-2">
+                                <span class="label-text-alt">
+                                    登録済みカラー
+                                </span>
+                            </div>
+
+
+
+                            <div id="colorPaletteContainer" class="flex flex-wrap gap-2 p-3 bg-base-200/50 rounded-box
+                               min-h-[50px] max-h-36 overflow-y-auto
+                               border border-base-content/10">
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- RGBカラーピッカー -->
+                    <dialog id="colorPickerModal" class="modal">
+
+                        <div class="modal-box max-w-sm">
+
+                            <h3 class="font-bold text-lg mb-4">
+                                色を選択
+                            </h3>
+
+
+                            <div id="modalColorPreview" class="w-full h-20 rounded-box border border-base-300 mb-5">
+                            </div>
+
+
+                            <!-- R -->
+                            <div class="form-control">
+
+                                <label class="label">
+
+                                    <span class="label-text font-semibold">
+                                        R
+                                    </span>
+
+                                    <span id="redValue" class="label-text-alt font-mono">
+                                        0
+                                    </span>
+
+                                </label>
+
+                                <input id="redInput" type="range" min="0" max="255" value="0"
+                                    class="range range-secondary" />
+
+                            </div>
+
+
+                            <!-- G -->
+                            <div class="form-control">
+
+                                <label class="label">
+
+                                    <span class="label-text font-semibold">
+                                        G
+                                    </span>
+
+                                    <span id="greenValue" class="label-text-alt font-mono">
+                                        168
+                                    </span>
+
+                                </label>
+
+                                <input id="greenInput" type="range" min="0" max="255" value="168"
+                                    class="range range-secondary" />
+
+                            </div>
+
+
+                            <!-- B -->
+                            <div class="form-control">
+
+                                <label class="label">
+
+                                    <span class="label-text font-semibold">
+                                        B
+                                    </span>
+
+                                    <span id="blueValue" class="label-text-alt font-mono">
+                                        255
+                                    </span>
+
+                                </label>
+
+                                <input id="blueInput" type="range" min="0" max="255" value="255"
+                                    class="range range-secondary" />
+
+                            </div>
+
+
+                            <!-- HEX -->
+                            <div class="form-control mt-4">
+
+                                <label class="label">
+                                    <span class="label-text">
+                                        HEX
+                                    </span>
+                                </label>
+
+                                <input id="modalHexInput" type="text" maxlength="7" value="#00A8FF"
+                                    class="input input-bordered font-mono uppercase" placeholder="#000000" />
+
+                            </div>
+
+
+                            <div class="modal-action grid grid-cols-2 gap-2">
+
+                                <button id="cancelColorBtn" type="button" class="btn btn-ghost w-full">
+                                    キャンセル
+                                </button>
+
+                                <button id="applyColorBtn" type="button" class="btn btn-secondary w-full">
+                                    パレットに追加
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <form method="dialog" class="modal-backdrop">
+                            <button>close</button>
+                        </form>
+
+                    </dialog>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- パーツ -->
+            <!-- ================================= -->
+            <section class="side-tab-panel" data-side-panel="parts">
+
+                <!-- キーチェーン -->
+                <div id="KeychainHole" class="border-t-2 border-accent/60 pt-3">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+
+                        <span class="text-sm font-bold text-accent">
+                            キーチェーン
+                        </span>
+
+                    </div>
+
+
+                    <button id="addKeychainHoleBtn" class="btn btn-accent btn-sm gap-2 mt-2 w-full">
+                        キーチェーン穴を追加
+                    </button>
+
+
+                    <div class="form-control w-full max-w-xs">
+
+                        <label class="label">
+
+                            <span class="label-text font-medium">
+                                リングの太さ (断面直径)
+                            </span>
+
+                            <span id="ringTubeDiameterValue" class="label-text-alt font-semibold text-accent">
+                                2.5mm
+                            </span>
+
+                        </label>
+
+                        <input type="range" id="ringTubeDiameterInput" min="1.0" max="6.0" step="0.1" value="2.5"
+                            class="range range-accent range-sm" />
+
+                    </div>
+
+                </div>
+
+
+                <!-- ブリッジ -->
+                <div id="BridgeControl" class="border-t-2 border-accent/60 pt-3 mt-4">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+
+                        <span class="text-sm font-bold text-accent">
+                            ブリッジ
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-control gap-2 mt-2">
+
+                        <label class="label p-0">
+
+                            <span class="label-text font-bold">
+                                手動ブリッジ追加
+                            </span>
+
+                        </label>
+
+
+                        <button id="addBridgeBtn" class="btn btn-accent btn-sm w-full">
+                            ＋ 円柱追加
+                        </button>
+
+
+                        <div class="mt-2">
+
+                            <div class="flex justify-between text-xs mb-1">
+
+                                <span class="label-text-alt">
+                                    ブリッジ直径
+                                </span>
+
+                                <span id="bridgeRadiusValue" class="font-mono text-xs text-accent">
+                                    2.0mm
+                                </span>
+
+                            </div>
+
+                            <input type="range" id="bridgeRadiusInput" min="0.5" max="10.0" step="0.5" value="2.0"
+                                class="range range-xs range-accent" />
+
+                        </div>
+
+
+                        <div class="mt-2">
+
+                            <div class="flex justify-between text-xs mb-1">
+
+                                <span class="label-text-alt">
+                                    ブリッジ基準長さ
+                                </span>
+
+                                <span id="bridgeLengthValue" class="font-mono text-xs text-accent">
+                                    10.0mm
+                                </span>
+
+                            </div>
+
+                            <input type="range" id="bridgeLengthInput" min="2" max="50" step="0.5" value="10"
+                                class="range range-xs range-accent" />
+
+                        </div>
+
+
+                        <button id="deleteBridgeBtn" class="btn btn-error btn-sm w-full mt-2" disabled>
+                            選択中のオブジェクトの削除
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STL / 追加オブジェクト -->
+                <div id="StlControl" class="border-t-2 border-accent/60 pt-3 mt-4">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+
+                        <span class="text-sm font-bold text-accent">
+                            追加オブジェクト
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-control gap-2 mt-2">
+
+                        <label class="label p-0">
+
+                            <span class="label-text font-bold">
+                                パーツの追加
+                            </span>
+
+                        </label>
+
+
+                        <div class="dropdown w-full">
+
+                            <div tabindex="0" role="button" id="stlDropdownBtn"
+                                class="btn btn-outline btn-accent w-full justify-between">
+
+                                <span id="selectedStlLabel">
+                                    追加パーツを選択
+                                </span>
+
+                                <span>▾</span>
+
+                            </div>
+
+                            <ul id="stlDropdownMenu" tabindex="0"
+                                class="dropdown-content z-[10] menu p-2 shadow bg-base-100 rounded-box w-full mt-1 max-h-60 overflow-y-auto overflow-x-hidden flex-nowrap">
+                            </ul>
+
+                        </div>
+
+                        <!-- 実際に選択されているSTLのパスを保持 -->
+                        <input type="hidden" id="stlSelect" value="">
+
+
+                        <button id="addStlBtn" class="btn btn-accent btn-sm my-1 w-full">
+                            選択したSTLを追加
+                        </button>
+
+
+                        <div class="mt-2">
+
+                            <div class="flex justify-between text-xs mb-1">
+
+                                <span class="label-text-alt">
+                                    オブジェクト縦横スケール
+                                </span>
+
+                                <span id="objScaleValue" class="font-mono text-xs text-accent">
+                                    1.0x
+                                </span>
+
+                            </div>
+
+                            <input type="range" id="objScaleInput" min="0.1" max="5.0" step="0.1" value="1.0"
+                                class="range range-xs range-accent" />
+
+                        </div>
+
+
+                        <div class="mt-2">
+
+                            <div class="flex justify-between text-xs mb-1">
+
+                                <span class="label-text-alt">
+                                    オブジェクト厚み
+                                </span>
+
+                                <span id="objDepthValue" class="font-mono text-xs text-accent">
+                                    1.5mm
+                                </span>
+
+                            </div>
+
+                            <input type="range" id="objDepthInput" min="0.5" max="10.0" step="0.1" value="1.5"
+                                class="range range-xs range-accent" />
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- 出力 -->
+            <!-- ================================= -->
+            <section class="side-tab-panel" data-side-panel="export">
+
+
+                <div class="flex flex-col gap-4">
+                    <!-- 基本設定 -->
+                    <div class="border-t-2 border-info/60 pt-3">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-info"></span>
+                            <span class="text-sm font-bold text-info">
+                                基本設定
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+
+                            <!-- パーツを結合 -->
+                            <div class="form-control">
+                                <label class="label cursor-pointer p-0">
+                                    <span class="label-text text-sm">
+                                        パーツを結合して出力
+                                    </span>
+                                    <input id="exportMergeParts" type="checkbox" class="toggle toggle-info" checked />
+                                </label>
+                            </div>
+
+                            <!-- 非表示オブジェクト -->
+                            <div class="form-control">
+                                <label class="label cursor-pointer p-0">
+                                    <span class="label-text text-sm">
+                                        非表示オブジェクトを出力
+                                    </span>
+                                    <input id="exportHiddenObjects" type="checkbox" class="toggle toggle-info" />
+                                </label>
+                            </div>
+
+                            <!-- 原点配置 -->
+                            <div class="form-control">
+                                <label class="label cursor-pointer p-0">
+                                    <span class="label-text text-sm">
+                                        モデルを原点に配置
+                                    </span>
+                                    <input id="exportCenterModel" type="checkbox" class="toggle toggle-info" checked />
+                                </label>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- 精度設定 -->
+                    <div class="border-t border-base-content/10 pt-4">
+
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-info"></span>
+                            <span class="text-sm font-bold text-info">
+                                精度設定
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+
+                            <div class="form-control w-full gap-2">
+
+                                <label class="label">
+                                    <span class="label-text">
+                                        メッシュ精度
+                                    </span>
+                                </label>
+
+                                <div class="dropdown w-full">
+
+                                    <div tabindex="0" role="button" id="exportMeshQualityBtn"
+                                        class="btn btn-outline btn-info w-full justify-between">
+                                        <span id="selectedMeshQualityLabel">
+                                            標準
+                                        </span>
+
+                                        <span>▾</span>
+                                    </div>
+
+                                    <ul id="exportMeshQualityMenu" tabindex="0"
+                                        class="dropdown-content z-[10] menu p-2 shadow bg-base-200 rounded-box w-full mt-1">
+                                        <li>
+                                            <a data-value="standard">
+                                                標準
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a data-value="high">
+                                                高
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a data-value="highest">
+                                                最高
+                                            </a>
+                                        </li>
+                                    </ul>
+
+                                </div>
+
+                            </div>
+
+                            <div class="form-control w-full gap-2">
+
+                                <label class="label">
+                                    <span class="label-text">
+                                        許容誤差
+                                    </span>
+                                </label>
+
+                                <div class="dropdown w-full">
+
+                                    <div tabindex="0" role="button" id="exportToleranceBtn"
+                                        class="btn btn-outline btn-info w-full justify-between">
+                                        <span id="selectedToleranceLabel">
+                                            自動
+                                        </span>
+
+                                        <span>▾</span>
+                                    </div>
+
+                                    <ul id="exportToleranceMenu" tabindex="0"
+                                        class="dropdown-content z-[10] menu p-2 shadow bg-base-200 rounded-box w-full mt-1">
+                                        <li>
+                                            <a data-value="auto">
+                                                自動
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a data-value="0.1">
+                                                0.1 mm
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a data-value="0.05">
+                                                0.05 mm
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a data-value="0.01">
+                                                0.01 mm
+                                            </a>
+                                        </li>
+                                    </ul>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- STL設定 -->
+                    <div class="form-control w-full gap-2">
+
+                        <label class="label">
+                            <span class="label-text">
+                                STL形式
+                            </span>
+                        </label>
+
+                        <div class="dropdown w-full">
+
+                            <div tabindex="0" role="button" id="exportStlFormatBtn"
+                                class="btn btn-outline btn-info w-full justify-between">
+                                <span id="selectedStlFormatLabel">
+                                    Binary
+                                </span>
+
+                                <span>▾</span>
+                            </div>
+
+                            <ul id="exportStlFormatMenu" tabindex="0"
+                                class="dropdown-content z-[10] menu p-2 shadow bg-base-200 rounded-box w-full mt-1">
+                                <li>
+                                    <a data-value="binary">
+                                        Binary
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a data-value="ascii">
+                                        ASCII
+                                    </a>
+                                </li>
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 3MF設定 -->
+                    <div class="border-t border-base-content/10 pt-4">
+
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-info"></span>
+                            <span class="text-sm font-bold text-info">
+                                3MF設定
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+
+                            <div class="form-control">
+                                <label class="label cursor-pointer p-0">
+                                    <span class="label-text text-sm">
+                                        オブジェクトを個別に保持
+                                    </span>
+                                    <input id="exportKeepObjects" type="checkbox" class="toggle toggle-info" checked />
+                                </label>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label cursor-pointer p-0">
+                                    <span class="label-text text-sm">
+                                        色・マテリアル情報を含める
+                                    </span>
+                                    <input id="exportIncludeMaterials" type="checkbox" class="toggle toggle-info"
+                                        checked />
+                                </label>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label cursor-pointer p-0">
+                                    <span class="label-text text-sm">
+                                        配置情報を保持
+                                    </span>
+                                    <input id="exportKeepTransform" type="checkbox" class="toggle toggle-info"
+                                        checked />
+                                </label>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- 設定初期化 -->
+                    <div class="border-t border-base-content/10 pt-4">
+
+                        <button id="resetExportSettingsBtn" type="button" class="btn btn-ghost btn-sm w-full">
+                            設定を初期化
+                        </button>
+
+                        <p class="text-xs text-base-content/50 text-center mt-2">
+                            おすすめの設定に戻します
+                        </p>
+
+                    </div>
+
+
+                    <!-- 出力 -->
+                    <div class="border-t border-base-content/10 pt-4">
+
+                        <button id="openExportBtn" type="button" class="btn btn-info w-full">
+                            <span class="text-lg"></span>
+                            出力する
+                        </button>
+
+                        <p class="text-xs text-base-content/50 text-center mt-2">
+                            出力形式は次の画面で選択します
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <p class="text-xs text-base-content/70 mt-3">
+
+                    ※画面上の3D表示はイメージです。
+                    実際のプリント結果とは色味や光沢（質感）が異なる場合があります。
+
+                </p>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- 設定 -->
+            <!-- ================================= -->
+            <section class="side-tab-panel" data-side-panel="settings">
+                <!-- ================================= -->
+                <!-- 3Dレビュー設定 -->
+                <!-- ================================= -->
+
+                <div class="border-t-2 border-neutral/60 pt-3">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <span class="w-2 h-2 rounded-full bg-neutral"></span>
+
+                        <span class="text-sm font-bold text-base-content/70">
+                            3Dレビュー
+                        </span>
+
+                    </div>
+
+
+                    <!-- グリッド -->
+                    <div class="form-control">
+
+                        <label class="label cursor-pointer justify-between py-1">
+
+                            <span class="label-text">
+                                グリッドを表示
+                            </span>
+
+                            <input type="checkbox" id="showGridToggle" class="toggle toggle-neutral" checked />
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- グリッド間隔 -->
+                    <div class="form-control gap-1 mt-1">
+
+                        <label class="label py-0">
+
+                            <span class="label-text text-xs">
+                                グリッド間隔
+                            </span>
+
+                        </label>
+
+                        <div class="dropdown w-full">
+
+                            <div tabindex="0" role="button" id="gridSizeDropdownBtn"
+                                class="btn btn-outline btn-neutral btn-sm w-full justify-between">
+
+                                <span id="selectedGridSizeLabel">
+                                    10 mm
+                                </span>
+
+                                <span>▾</span>
+
+                            </div>
+
+                            <ul id="gridSizeDropdownMenu" tabindex="0"
+                                class="dropdown-content z-[10] menu p-2 shadow bg-base-100 rounded-box w-full mt-1">
+
+                                <li>
+                                    <a href="#" data-value="5">
+                                        5 mm
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" data-value="10">
+                                        10 mm
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" data-value="20">
+                                        20 mm
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" data-value="50">
+                                        50 mm
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- グリッド平面 -->
+                    <div class="form-control gap-1 mt-2">
+
+                        <label class="label py-0">
+
+                            <span class="label-text text-xs">
+                                グリッド平面
+                            </span>
+
+                        </label>
+
+                        <div class="dropdown w-full">
+
+                            <div tabindex="0" role="button" id="gridPlaneDropdownBtn"
+                                class="btn btn-outline btn-neutral btn-sm w-full justify-between">
+
+                                <span id="selectedGridPlaneLabel">
+                                    XY平面
+                                </span>
+
+                                <span>▾</span>
+
+                            </div>
+
+                            <ul id="gridPlaneDropdownMenu" tabindex="0"
+                                class="dropdown-content z-[10] menu p-2 shadow bg-base-100 rounded-box w-full mt-1">
+
+                                <li>
+                                    <a href="#" data-value="xy">
+                                        XY平面
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" data-value="xz">
+                                        XZ平面
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 背景 -->
+                    <div class="form-control gap-1 mt-2">
+
+                        <label class="label py-0">
+
+                            <span class="label-text text-xs">
+                                背景
+                            </span>
+
+                        </label>
+
+                        <div class="dropdown w-full">
+
+                            <div tabindex="0" role="button" id="backgroundDropdownBtn"
+                                class="btn btn-outline btn-neutral btn-sm w-full justify-between">
+
+                                <span id="selectedBackgroundLabel">
+                                    ダーク
+                                </span>
+
+                                <span>▾</span>
+
+                            </div>
+
+                            <ul id="backgroundDropdownMenu" tabindex="0"
+                                class="dropdown-content z-[10] menu p-2 shadow bg-base-100 rounded-box w-full mt-1">
+
+                                <li>
+                                    <a href="#" data-value="dark">
+                                        ダーク
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" data-value="gray">
+                                        グレー
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="#" data-value="light">
+                                        ライト
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 表示設定 -->
+                    <div class="border-t border-base-content/10 mt-3 pt-2">
+
+                        <div class="text-xs font-bold text-base-content/60 mb-1">
+                            表示
+                        </div>
+
+
+                        <!-- 半透明 -->
+                        <div class="form-control">
+
+                            <label class="label cursor-pointer justify-between py-1">
+
+                                <span class="label-text text-sm">
+                                    選択中以外を半透明
+                                </span>
+
+                                <input type="checkbox" id="dimUnselectedObjects" class="toggle toggle-neutral" />
+
+                            </label>
+
+                        </div>
+
+
+                        <!-- ワイヤーフレーム -->
+                        <div class="form-control">
+
+                            <label class="label cursor-pointer justify-between py-1">
+
+                                <span class="label-text text-sm">
+                                    ワイヤーフレーム
+                                </span>
+
+                                <input type="checkbox" id="showWireframeToggle" class="toggle toggle-neutral" />
+
+                            </label>
+
+                        </div>
+
+
+                        <!-- 輪郭 -->
+                        <div class="form-control">
+
+                            <label class="label cursor-pointer justify-between py-1">
+
+                                <span class="label-text text-sm">
+                                    選択中の輪郭
+                                </span>
+
+                                <input type="checkbox" id="showOutlineToggle" class="toggle toggle-neutral" checked />
+
+                            </label>
+
+                        </div>
+
+
+                        <!-- 影 -->
+                        <div class="form-control">
+
+                            <label class="label cursor-pointer justify-between py-1">
+
+                                <span class="label-text text-sm">
+                                    影を表示
+                                </span>
+
+                                <input type="checkbox" id="showShadowToggle" class="toggle toggle-neutral" checked />
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- グラフィック品質 -->
+                    <div class="border-t border-base-content/10 mt-3 pt-2">
+
+                        <div class="text-xs font-bold text-base-content/60 mb-1">
+                            グラフィック品質
+                        </div>
+
+
+                        <div class="form-control gap-1">
+
+                            <label class="label py-0">
+
+                                <span class="label-text text-xs">
+                                    品質
+                                </span>
+
+                            </label>
+
+                            <div class="dropdown w-full">
+
+                                <div tabindex="0" role="button" id="graphicsQualityDropdownBtn"
+                                    class="btn btn-outline btn-neutral btn-sm w-full justify-between">
+
+                                    <span id="selectedGraphicsQualityLabel">
+                                        標準
+                                    </span>
+
+                                    <span>▾</span>
+
+                                </div>
+
+                                <ul id="graphicsQualityDropdownMenu" tabindex="0"
+                                    class="dropdown-content z-[10] menu p-2 shadow bg-base-100 rounded-box w-full mt-1">
+
+                                    <li>
+                                        <a href="#" data-value="low">
+                                            低
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="#" data-value="standard">
+                                            標準
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="#" data-value="high">
+                                            高
+                                        </a>
+                                    </li>
+
+                                </ul>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ライティング -->
+                        <div class="form-control gap-1 mt-2">
+
+                            <label class="label py-0">
+
+                                <span class="label-text text-xs">
+                                    ライティング
+                                </span>
+
+                                <span id="reviewLightValue" class="label-text-alt text-neutral">
+                                    100%
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="reviewLightInput" min="0" max="2" step="0.1" value="1"
+                                class="range range-xs range-neutral" />
+
+                        </div>
+
+
+                        <!-- 影の強さ -->
+                        <div class="form-control gap-1 mt-2">
+
+                            <label class="label py-0">
+
+                                <span class="label-text text-xs">
+                                    影の強さ
+                                </span>
+
+                                <span id="reviewShadowValue" class="label-text-alt text-neutral">
+                                    100%
+                                </span>
+
+                            </label>
+
+                            <input type="range" id="reviewShadowInput" min="0" max="1" step="0.1" value="1"
+                                class="range range-xs range-neutral" />
+
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- 3D操作 -->
+                <div id="Control3D" class="border-t-2 border-neutral/60 pt-3 mt-4">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <span class="w-2 h-2 rounded-full bg-neutral"></span>
+
+                        <span class="text-sm font-bold text-base-content/70">
+                            3D操作
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-control gap-2 mt-2">
+
+                        <label class="label p-0">
+
+                            <span class="label-text font-bold">
+                                3D操作感度
+                            </span>
+
+                        </label>
+
+
+                        <!-- 回転 -->
+                        <div class="flex items-center gap-2 py-1">
+
+                            <span class="text-xs w-16">
+                                回転
+                            </span>
+
+                            <input type="range" id="rotateSpeedInput" min="0.1" max="2.0" step="0.1" value="0.5"
+                                class="range range-xs range-neutral flex-1" />
+
+                            <span id="rotateSpeedValue" class="text-xs w-8 text-right font-mono text-base-content/70">
+                                0.5
+                            </span>
+
+                        </div>
+
+
+                        <!-- ズーム -->
+                        <div class="flex items-center gap-2 py-1">
+
+                            <span class="text-xs w-16">
+                                ズーム
+                            </span>
+
+                            <input type="range" id="zoomSpeedInput" min="1" max="5" step="1" value="1"
+                                class="range range-xs range-neutral flex-1" />
+
+                            <span id="zoomSpeedValue" class="text-xs w-8 text-right font-mono text-base-content/70">
+                                0.5
+                            </span>
+
+                        </div>
+
+
+                        <!-- 移動 -->
+                        <div class="flex items-center gap-2 py-1">
+
+                            <span class="text-xs w-16">
+                                移動
+                            </span>
+
+                            <input type="range" id="panSpeedInput" min="0.1" max="2.0" step="0.1" value="0.5"
+                                class="range range-xs range-neutral flex-1" />
+
+                            <span id="panSpeedValue" class="text-xs w-8 text-right font-mono text-base-content/70">
+                                0.5
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </aside>
+
+
+    <!-- STL出力確認用 モーダルダイアログ -->
+    <!-- 書き出し警告 -->
+    <dialog id="exportWarningModal" class="modal">
+
+        <div class="modal-box max-w-md">
+
+            <h3 class="font-bold text-lg">
+                書き出しの確認
+            </h3>
+
+            <p class="py-4 text-sm">
+                現在の設定で3Dモデルを書き出します。
+            </p>
+
+            <div id="exportWarningContainer" class="hidden mb-4 p-3 bg-error/20 border border-error rounded-lg">
+                <p class="text-error font-bold text-xs flex items-start gap-1">
+                    <span>⚠️</span>
+
+                    <span>
+                        土台プレートが無く、手動ブリッジや追加パーツもありません。
+                        パーツが分離した状態で出力される可能性があります。
+                    </span>
+                </p>
+            </div>
+
+            <div class="modal-action">
+
+                <button id="cancelExportBtn" type="button" class="btn btn-ghost">
+                    キャンセル
+                </button>
+
+                <button id="continueExportBtn" type="button" class="btn btn-info">
+                    出力形式を選択
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- 出力形式選択 -->
+    <dialog id="exportFormatModal" class="modal">
+
+        <div class="modal-box max-w-2xl">
+
+            <div class="flex items-center justify-between mb-6">
+
+                <div>
+                    <h3 class="font-bold text-lg">
+                        出力形式を選択
+                    </h3>
+
+                    <p class="text-sm text-base-content/60 mt-1">
+                        保存する3Dファイル形式を選択してください。
+                    </p>
+                </div>
+
+                <button id="closeExportFormatBtn" type="button" class="btn btn-sm btn-circle btn-ghost">
+                    ✕
+                </button>
+
+            </div>
+
+
+            <div class="grid grid-cols-2 gap-4">
+
+                <button id="exportStlBtn" type="button" class="btn btn-outline btn-info h-40 flex flex-col gap-3">
+                    <span class="text-4xl font-bold">
+                        STL
+                    </span>
+
+                    <span class="text-sm font-normal">
+                        3Dプリント用
+                    </span>
+
+                    <span class="text-xs opacity-60 font-normal">
+                        単一形状として出力
+                    </span>
+                </button>
+
+
+                <button id="export3mfBtn" type="button" class="btn btn-outline btn-info h-40 flex flex-col gap-3">
+                    <span class="text-4xl font-bold">
+                        3MF
+                    </span>
+
+                    <span class="text-sm font-normal">
+                        3Dプリント用
+                    </span>
+
+                    <span class="text-xs opacity-60 font-normal">
+                        オブジェクト情報などに対応
+                    </span>
+                </button>
+
+            </div>
+
+
+            <div class="modal-action">
+
+                <button id="backExportWarningBtn" type="button" class="btn btn-ghost">
+                    戻る
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- メインスクリプト -->
+    <script type="module" src="js/app.js"></script>
+
+    <dialog id="exportConfirmModal" class="modal">
+
+        <div class="modal-box max-w-md">
+
+            <h3 class="font-bold text-lg">
+                書き出し確認
+            </h3>
+
+            <p class="py-4 text-sm">
+                現在の3Dモデルをファイルとして書き出します。
+            </p>
+
+            <div id="exportWarningContainer" class="hidden p-3 bg-warning/15 border border-warning/40 rounded-lg mb-4">
+                <p class="text-warning text-xs font-bold">
+                    ⚠️ 土台プレートや接続パーツがないため、パーツが分離した状態で出力される可能性があります。
+                </p>
+            </div>
+
+            <div class="modal-action">
+
+                <button id="cancelExportBtn" type="button" class="btn btn-ghost">
+                    キャンセル
+                </button>
+
+                <button id="continueExportBtn" type="button" class="btn btn-info">
+                    出力形式を選択
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <dialog id="exportFormatModal" class="modal">
+
+        <div class="modal-box max-w-2xl">
+
+            <div class="flex items-center justify-between mb-6">
+
+                <div>
+                    <h3 class="font-bold text-lg">
+                        出力形式を選択
+                    </h3>
+
+                    <p class="text-sm text-base-content/60 mt-1">
+                        保存する3Dファイル形式を選択してください。
+                    </p>
+                </div>
+
+                <button id="closeExportFormatBtn" type="button" class="btn btn-sm btn-circle btn-ghost">
+                    ✕
+                </button>
+
+            </div>
+
+
+            <div class="grid grid-cols-2 gap-4">
+
+                <button id="exportStlBtn" type="button" class="btn btn-outline btn-info h-36 flex flex-col gap-3">
+                    <span class="text-4xl font-bold">
+                        STL
+                    </span>
+
+                    <span class="text-sm font-normal">
+                        3Dプリント用
+                    </span>
+
+                    <span class="text-xs opacity-60 font-normal">
+                        単一形状として出力
+                    </span>
+                </button>
+
+
+                <button id="export3mfBtn" type="button" class="btn btn-outline btn-info h-36 flex flex-col gap-3">
+                    <span class="text-4xl font-bold">
+                        3MF
+                    </span>
+
+                    <span class="text-sm font-normal">
+                        3Dプリント用
+                    </span>
+
+                    <span class="text-xs opacity-60 font-normal">
+                        カラー情報などに対応
+                    </span>
+                </button>
+
+            </div>
+
+
+            <div class="modal-action">
+
+                <button id="backExportConfirmBtn" type="button" class="btn btn-ghost">
+                    戻る
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</body>
+
+</html>

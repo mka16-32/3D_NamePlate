@@ -1,0 +1,322 @@
+[
+  {
+    "name": "Abril Fatface Regular",
+    "path": "fonts/AbrilFatface-Regular.ttf",
+    "cssFont": "'AbrilFatface', sans-serif"
+  },
+  {
+    "name": "Audiowide Regular",
+    "path": "fonts/Audiowide-Regular.ttf",
+    "cssFont": "'Audiowide', sans-serif"
+  },
+  {
+    "name": "BIZ UDPGothic Bold",
+    "path": "fonts/BIZUDPGothic-Bold.ttf",
+    "cssFont": "'BIZUDPGothic', sans-serif"
+  },
+  {
+    "name": "BIZ UDPGothic Regular",
+    "path": "fonts/BIZUDPGothic-Regular.ttf",
+    "cssFont": "'BIZUDPGothic', sans-serif"
+  },
+  {
+    "name": "Bangers Regular",
+    "path": "fonts/Bangers-Regular.ttf",
+    "cssFont": "'Bangers', sans-serif"
+  },
+  {
+    "name": "Black Ops One Regular",
+    "path": "fonts/BlackOpsOne-Regular.ttf",
+    "cssFont": "'BlackOpsOne', sans-serif"
+  },
+  {
+    "name": "Bungee Regular",
+    "path": "fonts/Bungee-Regular.ttf",
+    "cssFont": "'Bungee', sans-serif"
+  },
+  {
+    "name": "Caveat Brush Regular",
+    "path": "fonts/CaveatBrush-Regular.ttf",
+    "cssFont": "'CaveatBrush', sans-serif"
+  },
+  {
+    "name": "Cinzel Decorative Black",
+    "path": "fonts/CinzelDecorative-Black.ttf",
+    "cssFont": "'CinzelDecorative', sans-serif"
+  },
+  {
+    "name": "Cinzel Decorative Bold",
+    "path": "fonts/CinzelDecorative-Bold.ttf",
+    "cssFont": "'CinzelDecorative', sans-serif"
+  },
+  {
+    "name": "Cinzel Decorative Regular",
+    "path": "fonts/CinzelDecorative-Regular.ttf",
+    "cssFont": "'CinzelDecorative', sans-serif"
+  },
+  {
+    "name": "Creepster Regular",
+    "path": "fonts/Creepster-Regular.ttf",
+    "cssFont": "'Creepster', sans-serif"
+  },
+  {
+    "name": "Dela Gothic One Regular",
+    "path": "fonts/DelaGothicOne-Regular.ttf",
+    "cssFont": "'DelaGothicOne', sans-serif"
+  },
+  {
+    "name": "DotGothic16 Regular",
+    "path": "fonts/DotGothic16-Regular.ttf",
+    "cssFont": "'DotGothic16', sans-serif"
+  },
+  {
+    "name": "Fredoka Condensed Regular",
+    "path": "fonts/FredokaCondensed-Regular.ttf",
+    "cssFont": "'FredokaCondensed', sans-serif"
+  },
+  {
+    "name": "Fredoka Expanded Bold",
+    "path": "fonts/FredokaExpanded-Bold.ttf",
+    "cssFont": "'FredokaExpanded', sans-serif"
+  },
+  {
+    "name": "Fredoka Expanded Medium",
+    "path": "fonts/FredokaExpanded-Medium.ttf",
+    "cssFont": "'FredokaExpanded', sans-serif"
+  },
+  {
+    "name": "Hachi Maru Pop Regular",
+    "path": "fonts/HachiMaruPop-Regular.ttf",
+    "cssFont": "'HachiMaruPop', sans-serif"
+  },
+  {
+    "name": "Keifont Regular",
+    "path": "fonts/Keifont-Regular.ttf",
+    "cssFont": "'Keifont', sans-serif"
+  },
+  {
+    "name": "Kiwi Maru Light",
+    "path": "fonts/KiwiMaru-Light.ttf",
+    "cssFont": "'KiwiMaru', sans-serif"
+  },
+  {
+    "name": "Kiwi Maru Medium",
+    "path": "fonts/KiwiMaru-Medium.ttf",
+    "cssFont": "'KiwiMaru', sans-serif"
+  },
+  {
+    "name": "Kiwi Maru Regular",
+    "path": "fonts/KiwiMaru-Regular.ttf",
+    "cssFont": "'KiwiMaru', sans-serif"
+  },
+  {
+    "name": "Luckiest Guy Regular",
+    "path": "fonts/LuckiestGuy-Regular.ttf",
+    "cssFont": "'LuckiestGuy', sans-serif"
+  },
+  {
+    "name": "M PLUS 1 Bold",
+    "path": "fonts/MPLUS1-Bold.ttf",
+    "cssFont": "'MPLUS1', sans-serif"
+  },
+  {
+    "name": "M PLUS 1 Medium",
+    "path": "fonts/MPLUS1-Medium.ttf",
+    "cssFont": "'MPLUS1', sans-serif"
+  },
+  {
+    "name": "M PLUS 1 Regular",
+    "path": "fonts/MPLUS1-Regular.ttf",
+    "cssFont": "'MPLUS1', sans-serif"
+  },
+  {
+    "name": "Mochiy Pop One Regular",
+    "path": "fonts/MochiyPopOne-Regular.ttf",
+    "cssFont": "'MochiyPopOne', sans-serif"
+  },
+  {
+    "name": "Monoton Regular",
+    "path": "fonts/Monoton-Regular.ttf",
+    "cssFont": "'Monoton', sans-serif"
+  },
+  {
+    "name": "New Tegomin Regular",
+    "path": "fonts/NewTegomin-Regular.ttf",
+    "cssFont": "'NewTegomin', sans-serif"
+  },
+  {
+    "name": "Noto Sans JP Bold",
+    "path": "fonts/NotoSansJP-Bold.ttf",
+    "cssFont": "'NotoSansJP', sans-serif"
+  },
+  {
+    "name": "Noto Sans JP Medium",
+    "path": "fonts/NotoSansJP-Medium.ttf",
+    "cssFont": "'NotoSansJP', sans-serif"
+  },
+  {
+    "name": "Noto Sans JP Regular",
+    "path": "fonts/NotoSansJP-Regular.ttf",
+    "cssFont": "'NotoSansJP', sans-serif"
+  },
+  {
+    "name": "Orbitron Bold",
+    "path": "fonts/Orbitron-Bold.ttf",
+    "cssFont": "'Orbitron', sans-serif"
+  },
+  {
+    "name": "Orbitron Medium",
+    "path": "fonts/Orbitron-Medium.ttf",
+    "cssFont": "'Orbitron', sans-serif"
+  },
+  {
+    "name": "Orbitron Regular",
+    "path": "fonts/Orbitron-Regular.ttf",
+    "cssFont": "'Orbitron', sans-serif"
+  },
+  {
+    "name": "Pacifico Regular",
+    "path": "fonts/Pacifico-Regular.ttf",
+    "cssFont": "'Pacifico', sans-serif"
+  },
+  {
+    "name": "Potta One Regular",
+    "path": "fonts/PottaOne-Regular.ttf",
+    "cssFont": "'PottaOne', sans-serif"
+  },
+  {
+    "name": "Press Start 2P Regular",
+    "path": "fonts/PressStart2P-Regular.ttf",
+    "cssFont": "'PressStart2P', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c Bold Bold",
+    "path": "fonts/RoundedMplus1cBold-Bold.ttf",
+    "cssFont": "'RoundedMplus1cBold', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c Black",
+    "path": "fonts/RoundedMplus1c-Black.ttf",
+    "cssFont": "'RoundedMplus1c', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c ExtraBold",
+    "path": "fonts/RoundedMplus1c-ExtraBold.ttf",
+    "cssFont": "'RoundedMplus1c', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c Light",
+    "path": "fonts/RoundedMplus1c-Light.ttf",
+    "cssFont": "'RoundedMplus1c', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c Medium",
+    "path": "fonts/RoundedMplus1c-Medium.ttf",
+    "cssFont": "'RoundedMplus1c', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c Regular",
+    "path": "fonts/RoundedMplus1c-Regular.ttf",
+    "cssFont": "'RoundedMplus1c', sans-serif"
+  },
+  {
+    "name": "Rounded Mplus 1c Thin",
+    "path": "fonts/RoundedMplus1c-Thin.ttf",
+    "cssFont": "'RoundedMplus1c', sans-serif"
+  },
+  {
+    "name": "Russo One Regular",
+    "path": "fonts/RussoOne-Regular.ttf",
+    "cssFont": "'RussoOne', sans-serif"
+  },
+  {
+    "name": "Sawarabi Gothic Regular",
+    "path": "fonts/SawarabiGothic-Regular.ttf",
+    "cssFont": "'SawarabiGothic', sans-serif"
+  },
+  {
+    "name": "Shippori Mincho Bold",
+    "path": "fonts/ShipporiMincho-Bold.ttf",
+    "cssFont": "'ShipporiMincho', sans-serif"
+  },
+  {
+    "name": "Shippori Mincho Medium",
+    "path": "fonts/ShipporiMincho-Medium.ttf",
+    "cssFont": "'ShipporiMincho', sans-serif"
+  },
+  {
+    "name": "Shippori Mincho Regular",
+    "path": "fonts/ShipporiMincho-Regular.ttf",
+    "cssFont": "'ShipporiMincho', sans-serif"
+  },
+  {
+    "name": "Ultra Regular",
+    "path": "fonts/Ultra-Regular.ttf",
+    "cssFont": "'Ultra', sans-serif"
+  },
+  {
+    "name": "WDXL Lubrifont JP N Regular",
+    "path": "fonts/WDXLLubrifontJPN-Regular.ttf",
+    "cssFont": "'WDXLLubrifontJPN', sans-serif"
+  },
+  {
+    "name": "Yuji Mai Regular",
+    "path": "fonts/YujiMai-Regular.ttf",
+    "cssFont": "'YujiMai', sans-serif"
+  },
+  {
+    "name": "Yuji Syuku Regular",
+    "path": "fonts/YujiSyuku-Regular.ttf",
+    "cssFont": "'YujiSyuku', sans-serif"
+  },
+  {
+    "name": "Yusei Magic Regular",
+    "path": "fonts/YuseiMagic-Regular.ttf",
+    "cssFont": "'YuseiMagic', sans-serif"
+  },
+  {
+    "name": "Zen Kaku Gothic New Bold",
+    "path": "fonts/ZenKakuGothicNew-Bold.ttf",
+    "cssFont": "'ZenKakuGothicNew', sans-serif"
+  },
+  {
+    "name": "Zen Kaku Gothic New Medium",
+    "path": "fonts/ZenKakuGothicNew-Medium.ttf",
+    "cssFont": "'ZenKakuGothicNew', sans-serif"
+  },
+  {
+    "name": "Zen Kaku Gothic New Regular",
+    "path": "fonts/ZenKakuGothicNew-Regular.ttf",
+    "cssFont": "'ZenKakuGothicNew', sans-serif"
+  },
+  {
+    "name": "Zen Maru Gothic Bold",
+    "path": "fonts/ZenMaruGothic-Bold.ttf",
+    "cssFont": "'ZenMaruGothic', sans-serif"
+  },
+  {
+    "name": "Zen Maru Gothic Medium",
+    "path": "fonts/ZenMaruGothic-Medium.ttf",
+    "cssFont": "'ZenMaruGothic', sans-serif"
+  },
+  {
+    "name": "Zen Maru Gothic Regular",
+    "path": "fonts/ZenMaruGothic-Regular.ttf",
+    "cssFont": "'ZenMaruGothic', sans-serif"
+  },
+  {
+    "name": "Zen Old Mincho Bold",
+    "path": "fonts/ZenOldMincho-Bold.ttf",
+    "cssFont": "'ZenOldMincho', sans-serif"
+  },
+  {
+    "name": "Zen Old Mincho Medium",
+    "path": "fonts/ZenOldMincho-Medium.ttf",
+    "cssFont": "'ZenOldMincho', sans-serif"
+  },
+  {
+    "name": "Zen Old Mincho Regular",
+    "path": "fonts/ZenOldMincho-Regular.ttf",
+    "cssFont": "'ZenOldMincho', sans-serif"
+  }
+]
