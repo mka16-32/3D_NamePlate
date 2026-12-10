@@ -25,7 +25,7 @@ def generate_stl_list():
 
         stl_files.append({
             "name": name,
-            "file": f"stl/{file.name}"
+            "file": f"STL/{file.name}"
         })
 
     # JSONを書き出す

@@ -4,6 +4,7 @@ import { TTFLoader } from 'three/examples/jsm/loaders/TTFLoader.js';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 
 // ==========================================
@@ -321,6 +322,8 @@ function init() {
     const stlDropdownMenu = document.getElementById('stlDropdownMenu');
     const selectedStlLabel = document.getElementById('selectedStlLabel');
     const stlSelect = document.getElementById('stlSelect');
+    const uploadModelBtn = document.getElementById('uploadModelBtn');
+    const modelUploadInput = document.getElementById('modelUploadInput');
 
     let stlList = [];
 
@@ -329,7 +332,7 @@ function init() {
         if (!stlDropdownMenu) return;
 
         try {
-            const response = await fetch('stl/stl-list.json', {
+            const response = await fetch('STL/stl-list.json', {
                 cache: 'no-cache'
             });
 
@@ -416,6 +419,20 @@ function init() {
         });
     }
 
+    if (uploadModelBtn && modelUploadInput) {
+        uploadModelBtn.addEventListener('click', () => modelUploadInput.click());
+        modelUploadInput.addEventListener('change', async () => {
+            const file = modelUploadInput.files && modelUploadInput.files[0];
+            if (!file) return;
+
+            try {
+                await loadUploadedModel(file);
+            } finally {
+                modelUploadInput.value = '';
+            }
+        });
+    }
+
     const deleteBridgeBtn = document.getElementById('deleteBridgeBtn');
     if (deleteBridgeBtn) deleteBridgeBtn.addEventListener('click', deleteSelectedBridge);
 
@@ -426,6 +443,9 @@ function init() {
     const partRotXInput = document.getElementById('partRotXInput');
     const partRotYInput = document.getElementById('partRotYInput');
     const partRotZInput = document.getElementById('partRotZInput');
+    const partSizeXInput = document.getElementById('partSizeXInput');
+    const partSizeYInput = document.getElementById('partSizeYInput');
+    const partSizeZInput = document.getElementById('partSizeZInput');
     const resetPartPosBtn = document.getElementById('resetPartPosBtn');
     const toggleTransformPanelBtn = document.getElementById('toggleTransformPanelBtn');
     const transformPanelBody = document.getElementById('transformPanelBody');
@@ -441,6 +461,10 @@ function init() {
         const rotXDeg = partRotXInput ? parseFloat(partRotXInput.value) : 0;
         const rotYDeg = partRotYInput ? parseFloat(partRotYInput.value) : 0;
         const rotZDeg = partRotZInput ? parseFloat(partRotZInput.value) : 0;
+        const axisScale = getTransformAxisScale(selectedBridge);
+        axisScale.x = parseFloat(partSizeXInput.value) / 100;
+        axisScale.y = parseFloat(partSizeYInput.value) / 100;
+        axisScale.z = parseFloat(partSizeZInput.value) / 100;
 
         selectedBridge.position.set(x, y, z);
         selectedBridge.rotation.set(
@@ -454,6 +478,12 @@ function init() {
             selectedBridge.userData.userZMoved = true;
         }
 
+        if (selectedBridge.userData.isCustomObj) {
+            updateCustomObjectScale(selectedBridge);
+        } else {
+            applyTransformAxisScale(selectedBridge);
+        }
+
         document.getElementById('partPosXValue').textContent = `${x.toFixed(1)}mm`;
         document.getElementById('partPosYValue').textContent = `${y.toFixed(1)}mm`;
         document.getElementById('partPosZValue').textContent = `${z.toFixed(1)}mm`;
@@ -463,6 +493,9 @@ function init() {
         if (rotXVal) rotXVal.textContent = `${Math.round(rotXDeg)}°`;
         if (rotYVal) rotYVal.textContent = `${Math.round(rotYDeg)}°`;
         if (rotZVal) rotZVal.textContent = `${Math.round(rotZDeg)}°`;
+        document.getElementById('partSizeXValue').textContent = `${Math.round(axisScale.x * 100)}`;
+        document.getElementById('partSizeYValue').textContent = `${Math.round(axisScale.y * 100)}`;
+        document.getElementById('partSizeZValue').textContent = `${Math.round(axisScale.z * 100)}`;
 
         if (selectedBoxHelper) selectedBoxHelper.update();
         updateDimensionsUI();
@@ -474,6 +507,9 @@ function init() {
     if (partRotXInput) partRotXInput.addEventListener('input', handlePartTransformChange);
     if (partRotYInput) partRotYInput.addEventListener('input', handlePartTransformChange);
     if (partRotZInput) partRotZInput.addEventListener('input', handlePartTransformChange);
+    if (partSizeXInput) partSizeXInput.addEventListener('input', handlePartTransformChange);
+    if (partSizeYInput) partSizeYInput.addEventListener('input', handlePartTransformChange);
+    if (partSizeZInput) partSizeZInput.addEventListener('input', handlePartTransformChange);
 
     if (resetPartPosBtn) {
         resetPartPosBtn.addEventListener('click', () => {
@@ -487,18 +523,27 @@ function init() {
             if (selectedBridge.userData) {
                 selectedBridge.userData.userMoved = false;
                 selectedBridge.userData.userZMoved = false;
+                selectedBridge.userData.transformAxisScale = { x: 1, y: 1, z: 1 };
+                if (selectedBridge.userData.isCustomObj) {
+                    updateCustomObjectScale(selectedBridge);
+                } else {
+                    applyTransformAxisScale(selectedBridge);
+                }
             }
             updateKeychainPosition();
             syncFloatingTransformPanel(selectedBridge);
             if (selectedBoxHelper) selectedBoxHelper.update();
             updateDimensionsUI();
+            resetPartPosBtn.blur();
         });
     }
 
     if (toggleTransformPanelBtn && transformPanelBody) {
         toggleTransformPanelBtn.addEventListener('click', () => {
             const isHidden = transformPanelBody.classList.toggle('hidden');
-            toggleTransformPanelBtn.textContent = isHidden ? '▸' : '▾';
+            toggleTransformPanelBtn.textContent = isHidden ? '+' : '−';
+            toggleTransformPanelBtn.title = isHidden ? 'パネルを展開' : 'パネルを折りたたむ';
+            toggleTransformPanelBtn.setAttribute('aria-expanded', String(!isHidden));
         });
     }
 
@@ -1041,7 +1086,8 @@ function createKeychainRingMesh() {
         isBridgeOrPart: true,
         type: 'keychainRing',
         tubeRadius: currentRingTubeRadius,
-        userMoved: false
+        userMoved: false,
+        transformAxisScale: { x: 1, y: 1, z: 1 }
     };
 
     mesh.scale.set(1.0, 1.0, 1.0);
@@ -1055,7 +1101,7 @@ function syncKeychainRingsZPosition() {
 
     bridgeCylinders.forEach((obj) => {
         if (obj.userData && obj.userData.type === 'keychainRing') {
-            obj.scale.set(1.0, 1.0, 1.0);
+            applyTransformAxisScale(obj);
         }
     });
 
@@ -1099,38 +1145,90 @@ function loadCustomSTL(filePath) {
 
     loader.load(filePath, (geometry) => {
         geometry.center();
-        geometry.computeBoundingBox();
-
         const material = new THREE.MeshStandardMaterial({
             color: 0x00ff88,
             roughness: 0.3,
             metalness: 0.2
         });
-
         const mesh = new THREE.Mesh(geometry, material);
-        mesh.castShadow = true;
-
-        const bbox = geometry.boundingBox;
-        const originalZSize = bbox.max.z - bbox.min.z || 1.0;
-
-        mesh.userData = {
-            isCustomObj: true,
-            originalZSize: originalZSize,
-            baseDepth: currentObjDepth,
-            baseScale: currentObjScale
-        };
-
-        updateCustomObjectScale(mesh);
-
-        scene.add(mesh);
-        customObjects.push(mesh);
-        bridgeCylinders.push(mesh);
-        selectBridge(mesh);
-        updateDimensionsUI();
+        try {
+            addCustomObject(mesh, filePath);
+        } catch (error) {
+            console.error(`STLファイルの読み込みに失敗しました: ${filePath}`, error);
+            showDaisyToast('STLファイルの読み込みに失敗しました。', 'error');
+        }
     }, undefined, (error) => {
         console.error(`STLファイルの読み込みに失敗しました: ${filePath}`, error);
         showDaisyToast('STLファイルの読み込みに失敗しました。', 'error');
     });
+}
+
+async function loadUploadedModel(file) {
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (extension !== 'stl' && extension !== '3mf') {
+        showDaisyToast('STLまたは3MFファイルを選択してください。', 'warning');
+        return;
+    }
+
+    try {
+        const buffer = await file.arrayBuffer();
+        let model;
+
+        if (extension === 'stl') {
+            const geometry = new STLLoader().parse(buffer);
+            geometry.center();
+            model = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+                color: 0x00ff88,
+                roughness: 0.3,
+                metalness: 0.2
+            }));
+        } else {
+            model = new ThreeMFLoader().parse(buffer);
+        }
+
+        addCustomObject(model, file.name);
+        showDaisyToast(`${file.name}を追加しました。`, 'success');
+    } catch (error) {
+        console.error(`3Dファイルの読み込みに失敗しました: ${file.name}`, error);
+        showDaisyToast('3Dファイルの読み込みに失敗しました。ファイル形式を確認してください。', 'error');
+    }
+}
+
+function addCustomObject(model, sourceName) {
+    const bounds = new THREE.Box3().setFromObject(model);
+    if (bounds.isEmpty()) {
+        throw new Error(`3Dファイルに表示可能な形状がありません: ${sourceName}`);
+    }
+
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    if (![center.x, center.y, center.z, size.x, size.y, size.z].every(Number.isFinite)) {
+        throw new Error(`3Dファイルの寸法が不正です: ${sourceName}`);
+    }
+
+    const object = new THREE.Group();
+    object.add(model);
+    object.updateMatrixWorld(true);
+    const centerInObject = object.worldToLocal(center.clone());
+    model.position.sub(centerInObject);
+    model.traverse((child) => {
+        if (child.isMesh) child.castShadow = true;
+    });
+
+    object.userData = {
+        isCustomObj: true,
+        originalZSize: size.z || 1.0,
+        baseDepth: currentObjDepth,
+        baseScale: currentObjScale,
+        transformAxisScale: { x: 1, y: 1, z: 1 }
+    };
+
+    updateCustomObjectScale(object);
+    scene.add(object);
+    customObjects.push(object);
+    bridgeCylinders.push(object);
+    selectBridge(object);
+    updateDimensionsUI();
 }
 
 function updateCustomObjectScale(mesh) {
@@ -1139,14 +1237,36 @@ function updateCustomObjectScale(mesh) {
     if (!mesh.userData.userZMoved) {
         const isPlateEnabled = plateToggle ? plateToggle.checked : false;
         const targetZ = isPlateEnabled ? (currentTextDepth / 2) + 0.01 : 0;
-        mesh.position.z = targetZ;
+        mesh.position.set(0, 0, targetZ);
     }
 
     const individualScale = mesh.userData.baseScale || currentObjScale;
     const finalXYScale = currentScale * individualScale;
     const zScale = mesh.userData.baseDepth / mesh.userData.originalZSize;
+    const axisScale = getTransformAxisScale(mesh);
+    mesh.scale.set(finalXYScale * axisScale.x, finalXYScale * axisScale.y, zScale * axisScale.z);
+}
 
-    mesh.scale.set(finalXYScale, finalXYScale, zScale);
+function getTransformAxisScale(mesh) {
+    if (!mesh.userData.transformAxisScale) {
+        mesh.userData.transformAxisScale = { x: 1, y: 1, z: 1 };
+    }
+
+    return mesh.userData.transformAxisScale;
+}
+
+function applyTransformAxisScale(mesh) {
+    if (!mesh.userData.transformBaseScale) {
+        mesh.userData.transformBaseScale = mesh.scale.clone();
+    }
+
+    const baseScale = mesh.userData.transformBaseScale;
+    const axisScale = getTransformAxisScale(mesh);
+    mesh.scale.set(
+        baseScale.x * axisScale.x,
+        baseScale.y * axisScale.y,
+        baseScale.z * axisScale.z
+    );
 }
 
 function syncBridgeZPositionAndRadius() {
@@ -1157,7 +1277,7 @@ function syncBridgeZPositionAndRadius() {
 
     bridgeCylinders.forEach((item) => {
         if (item.userData.type === 'keychainRing') {
-            item.scale.set(1.0, 1.0, 1.0);
+            applyTransformAxisScale(item);
             return;
         }
 
@@ -1173,6 +1293,7 @@ function syncBridgeZPositionAndRadius() {
             const newGeo = new THREE.CylinderGeometry(radius, radius, length, 16);
             newGeo.rotateZ(Math.PI / 2);
             item.geometry = newGeo;
+            applyTransformAxisScale(item);
         } else if (item.userData.isCustomObj) {
             updateCustomObjectScale(item);
         }
@@ -1256,6 +1377,9 @@ function syncFloatingTransformPanel(mesh) {
     }
 
     panel.classList.remove('hidden');
+    if (!mesh.userData.isCustomObj && !mesh.userData.transformBaseScale) {
+        mesh.userData.transformBaseScale = mesh.scale.clone();
+    }
 
     const posXInput = document.getElementById('partPosXInput');
     const posYInput = document.getElementById('partPosYInput');
@@ -1263,6 +1387,9 @@ function syncFloatingTransformPanel(mesh) {
     const rotXInput = document.getElementById('partRotXInput');
     const rotYInput = document.getElementById('partRotYInput');
     const rotZInput = document.getElementById('partRotZInput');
+    const sizeXInput = document.getElementById('partSizeXInput');
+    const sizeYInput = document.getElementById('partSizeYInput');
+    const sizeZInput = document.getElementById('partSizeZInput');
 
     const posXVal = document.getElementById('partPosXValue');
     const posYVal = document.getElementById('partPosYValue');
@@ -1270,7 +1397,11 @@ function syncFloatingTransformPanel(mesh) {
     const rotXVal = document.getElementById('partRotXValue');
     const rotYVal = document.getElementById('partRotYValue');
     const rotZVal = document.getElementById('partRotZValue');
+    const sizeXVal = document.getElementById('partSizeXValue');
+    const sizeYVal = document.getElementById('partSizeYValue');
+    const sizeZVal = document.getElementById('partSizeZValue');
     const nameLabel = document.getElementById('selectedPartName');
+    const axisScale = getTransformAxisScale(mesh);
 
     const rotXDeg = Math.round(THREE.MathUtils.radToDeg(mesh.rotation.x));
     const rotYDeg = Math.round(THREE.MathUtils.radToDeg(mesh.rotation.y));
@@ -1282,6 +1413,9 @@ function syncFloatingTransformPanel(mesh) {
     if (rotXInput) rotXInput.value = rotXDeg;
     if (rotYInput) rotYInput.value = rotYDeg;
     if (rotZInput) rotZInput.value = rotZDeg;
+    if (sizeXInput) sizeXInput.value = Math.round(axisScale.x * 100);
+    if (sizeYInput) sizeYInput.value = Math.round(axisScale.y * 100);
+    if (sizeZInput) sizeZInput.value = Math.round(axisScale.z * 100);
 
     if (posXVal) posXVal.textContent = `${mesh.position.x.toFixed(1)}mm`;
     if (posYVal) posYVal.textContent = `${mesh.position.y.toFixed(1)}mm`;
@@ -1289,11 +1423,14 @@ function syncFloatingTransformPanel(mesh) {
     if (rotXVal) rotXVal.textContent = `${rotXDeg}°`;
     if (rotYVal) rotYVal.textContent = `${rotYDeg}°`;
     if (rotZVal) rotZVal.textContent = `${rotZDeg}°`;
+    if (sizeXVal) sizeXVal.textContent = `${Math.round(axisScale.x * 100)}`;
+    if (sizeYVal) sizeYVal.textContent = `${Math.round(axisScale.y * 100)}`;
+    if (sizeZVal) sizeZVal.textContent = `${Math.round(axisScale.z * 100)}`;
 
     if (nameLabel) {
         if (mesh.userData.type === 'keychainRing') nameLabel.textContent = 'キーチェーン穴';
         else if (mesh.userData.isBridge) nameLabel.textContent = 'ブリッジ円柱';
-        else if (mesh.userData.isCustomObj) nameLabel.textContent = '追加STLパーツ';
+        else if (mesh.userData.isCustomObj) nameLabel.textContent = '追加3Dパーツ';
         else nameLabel.textContent = 'パーツ';
     }
 }
@@ -1456,7 +1593,7 @@ function updateKeychainPosition() {
 
     bridgeCylinders.forEach((ring) => {
         if (ring.userData && ring.userData.type === 'keychainRing') {
-            ring.scale.set(1.0, 1.0, 1.0);
+            applyTransformAxisScale(ring);
 
             if (!ring.userData.userMoved) {
                 const outerRadius = 5.0;

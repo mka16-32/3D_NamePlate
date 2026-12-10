@@ -35,90 +35,98 @@
     <!-- 左側：3Dキャンバス表示エリア -->
     <div id="canvas-container" class="relative flex-1 h-full bg-slate-900">
 
-        <!-- Blender風 右上フローティング・トランスフォームパネル -->
+        <!-- 選択オブジェクトのトランスフォームパネル -->
         <div id="transformFloatingPanel"
-            class="hidden absolute top-3 right-3 z-20 w-60 bg-base-200/85 backdrop-blur-md border border-base-content/20 rounded-xl shadow-xl p-3 select-none">
+            class="transform-panel hidden absolute top-3 left-3 z-20 select-none">
 
-            <!-- ヘッダー（折りたたみ・リセット） -->
-            <div class="flex items-center justify-between pb-2 mb-2 border-b border-base-content/15">
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>
-                    <span id="selectedPartName" class="text-xs font-bold truncate">
-                        パーツ未選択
-                    </span>
+            <div class="transform-panel-header">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="transform-panel-icon" aria-hidden="true">⌖</span>
+                    <div class="min-w-0">
+                        <div class="transform-panel-eyebrow">OBJECT TRANSFORM</div>
+                        <span id="selectedPartName" class="transform-panel-title">
+                            パーツ未選択
+                        </span>
+                    </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button id="resetPartPosBtn" type="button" class="btn btn-ghost btn-xs px-1.5 text-[11px]"
-                        title="位置をリセット">
-                        戻す
+                    <button id="resetPartPosBtn" type="button" class="transform-panel-reset"
+                        title="位置・回転・サイズをリセット">
+                        リセット
                     </button>
-                    <button id="toggleTransformPanelBtn" type="button" class="btn btn-ghost btn-xs px-1.5 text-xs"
-                        title="開閉">
-                        ▾
+                    <button id="toggleTransformPanelBtn" type="button" class="transform-panel-toggle"
+                        title="パネルを折りたたむ" aria-expanded="true">
+                        −
                     </button>
                 </div>
             </div>
 
-            <!-- スライダー本体 -->
-            <div id="transformPanelBody" class="space-y-2.5">
-                <!-- 位置 (Location) -->
-                <div>
-                    <div class="text-[11px] font-bold text-base-content/70 mb-1">位置 (Location)</div>
-
-                    <!-- X -->
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="text-xs font-bold text-error w-4">X</span>
-                        <input type="range" id="partPosXInput" min="-100" max="100" step="0.5" value="0"
-                            class="range range-xs range-error flex-1" />
-                        <span id="partPosXValue" class="font-mono text-[11px] w-12 text-right">0.0mm</span>
+            <div id="transformPanelBody" class="transform-panel-body">
+                <section class="transform-section">
+                    <div class="transform-section-heading">
+                        <span>位置</span>
+                        <span class="transform-section-unit">mm</span>
                     </div>
-
-                    <!-- Y -->
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="text-xs font-bold text-success w-4">Y</span>
-                        <input type="range" id="partPosYInput" min="-100" max="100" step="0.5" value="0"
-                            class="range range-xs range-success flex-1" />
-                        <span id="partPosYValue" class="font-mono text-[11px] w-12 text-right">0.0mm</span>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-x">X</span>
+                        <input type="range" id="partPosXInput" min="-100" max="100" step="0.5" value="0" aria-label="X位置" class="range range-xs range-error" />
+                        <output id="partPosXValue" class="transform-value">0.0</output>
                     </div>
-
-                    <!-- Z -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-info w-4">Z</span>
-                        <input type="range" id="partPosZInput" min="-30" max="30" step="0.5" value="0"
-                            class="range range-xs range-info flex-1" />
-                        <span id="partPosZValue" class="font-mono text-[11px] w-12 text-right">0.0mm</span>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-y">Y</span>
+                        <input type="range" id="partPosYInput" min="-100" max="100" step="0.5" value="0" aria-label="Y位置" class="range range-xs range-success" />
+                        <output id="partPosYValue" class="transform-value">0.0</output>
                     </div>
-                </div>
-
-                <!-- 回転 (X) -->
-                <div class="form-control">
-                    <div class="flex justify-between text-xs mb-0.5">
-                        <span>回転 (X)</span>
-                        <span id="partRotXValue" class="font-mono text-primary">0°</span>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-z">Z</span>
+                        <input type="range" id="partPosZInput" min="-30" max="30" step="0.5" value="0" aria-label="Z位置" class="range range-xs range-info" />
+                        <output id="partPosZValue" class="transform-value">0.0</output>
                     </div>
-                    <input type="range" id="partRotXInput" min="-180" max="180" step="1" value="0"
-                        class="range range-xs range-primary" />
-                </div>
+                </section>
 
-                <!-- 回転 (Y) -->
-                <div class="form-control">
-                    <div class="flex justify-between text-xs mb-0.5">
-                        <span>回転 (Y)</span>
-                        <span id="partRotYValue" class="font-mono text-primary">0°</span>
+                <section class="transform-section">
+                    <div class="transform-section-heading">
+                        <span>回転</span>
+                        <span class="transform-section-unit">deg</span>
                     </div>
-                    <input type="range" id="partRotYInput" min="-180" max="180" step="1" value="0"
-                        class="range range-xs range-primary" />
-                </div>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-x">X</span>
+                        <input type="range" id="partRotXInput" min="-180" max="180" step="1" value="0" aria-label="X回転" class="range range-xs range-primary" />
+                        <output id="partRotXValue" class="transform-value">0°</output>
+                    </div>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-y">Y</span>
+                        <input type="range" id="partRotYInput" min="-180" max="180" step="1" value="0" aria-label="Y回転" class="range range-xs range-primary" />
+                        <output id="partRotYValue" class="transform-value">0°</output>
+                    </div>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-z">Z</span>
+                        <input type="range" id="partRotZInput" min="-180" max="180" step="1" value="0" aria-label="Z回転" class="range range-xs range-primary" />
+                        <output id="partRotZValue" class="transform-value">0°</output>
+                    </div>
+                </section>
 
-                <!-- 回転 (Z) -->
-                <div class="form-control">
-                    <div class="flex justify-between text-xs mb-0.5">
-                        <span>回転 (Z)</span>
-                        <span id="partRotZValue" class="font-mono text-primary">0°</span>
+                <section class="transform-section">
+                    <div class="transform-section-heading">
+                        <span>サイズ</span>
+                        <span class="transform-section-unit">%</span>
                     </div>
-                    <input type="range" id="partRotZInput" min="-180" max="180" step="1" value="0"
-                        class="range range-xs range-primary" />
-                </div>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-x">X</span>
+                        <input type="range" id="partSizeXInput" min="10" max="300" step="1" value="100" aria-label="Xサイズ" class="range range-xs range-error" />
+                        <output id="partSizeXValue" class="transform-value">100</output>
+                    </div>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-y">Y</span>
+                        <input type="range" id="partSizeYInput" min="10" max="300" step="1" value="100" aria-label="Yサイズ" class="range range-xs range-success" />
+                        <output id="partSizeYValue" class="transform-value">100</output>
+                    </div>
+                    <div class="transform-axis-row">
+                        <span class="transform-axis-badge axis-z">Z</span>
+                        <input type="range" id="partSizeZInput" min="10" max="300" step="1" value="100" aria-label="Zサイズ" class="range range-xs range-info" />
+                        <output id="partSizeZValue" class="transform-value">100</output>
+                    </div>
+                </section>
             </div>
 
         </div>
@@ -853,6 +861,14 @@
                             選択したSTLを追加
                         </button>
 
+                        <input id="modelUploadInput" type="file" accept=".stl,.3mf"
+                            class="hidden" />
+                        <button id="uploadModelBtn" type="button" class="btn btn-outline btn-accent btn-sm w-full">
+                            STL / 3MFをアップロード
+                        </button>
+                        <p class="text-xs text-base-content/60">
+                            STLまたは3MFファイルを選択して追加できます。
+                        </p>
 
                         <div class="mt-2">
 
