@@ -169,6 +169,7 @@ function init() {
             syncKeychainRingsZPosition();
             if (selectedBoxHelper) selectedBoxHelper.update();
             updateDimensionsUI();
+            syncFloatingTransformPanel(selectedBridge);
         });
     }
 
@@ -237,6 +238,7 @@ function init() {
                 newGeo.rotateZ(Math.PI / 2);
                 selectedBridge.geometry = newGeo;
                 if (selectedBoxHelper) selectedBoxHelper.update();
+                syncFloatingTransformPanel(selectedBridge);
             }
             updateDimensionsUI();
         });
@@ -259,6 +261,7 @@ function init() {
                 newGeo.rotateZ(Math.PI / 2);
                 selectedBridge.geometry = newGeo;
                 if (selectedBoxHelper) selectedBoxHelper.update();
+                syncFloatingTransformPanel(selectedBridge);
             }
             updateDimensionsUI();
         });
@@ -277,6 +280,7 @@ function init() {
                 updateKeychainRingGeometry(selectedBridge);
                 if (selectedBoxHelper) selectedBoxHelper.update();
                 updateDimensionsUI();
+                syncFloatingTransformPanel(selectedBridge);
             }
         });
     }
@@ -293,6 +297,7 @@ function init() {
                 updateCustomObjectScale(selectedBridge);
                 if (selectedBoxHelper) selectedBoxHelper.update();
                 updateDimensionsUI();
+                syncFloatingTransformPanel(selectedBridge);
             }
         });
     }
@@ -309,6 +314,7 @@ function init() {
                 updateCustomObjectScale(selectedBridge);
                 if (selectedBoxHelper) selectedBoxHelper.update();
                 updateDimensionsUI();
+                syncFloatingTransformPanel(selectedBridge);
             }
         });
     }
@@ -436,7 +442,7 @@ function init() {
     const deleteBridgeBtn = document.getElementById('deleteBridgeBtn');
     if (deleteBridgeBtn) deleteBridgeBtn.addEventListener('click', deleteSelectedBridge);
 
-    // --- 右上フローティング・トランスフォームパネルの操作 ---
+    // --- 左上フローティング・トランスフォームパネルの操作 ---
     const partPosXInput = document.getElementById('partPosXInput');
     const partPosYInput = document.getElementById('partPosYInput');
     const partPosZInput = document.getElementById('partPosZInput');
@@ -462,9 +468,10 @@ function init() {
         const rotYDeg = partRotYInput ? parseFloat(partRotYInput.value) : 0;
         const rotZDeg = partRotZInput ? parseFloat(partRotZInput.value) : 0;
         const axisScale = getTransformAxisScale(selectedBridge);
-        axisScale.x = parseFloat(partSizeXInput.value) / 100;
-        axisScale.y = parseFloat(partSizeYInput.value) / 100;
-        axisScale.z = parseFloat(partSizeZInput.value) / 100;
+        const baseDimensions = getTransformBaseDimensions(selectedBridge);
+        axisScale.x = parseFloat(partSizeXInput.value) / baseDimensions.x;
+        axisScale.y = parseFloat(partSizeYInput.value) / baseDimensions.y;
+        axisScale.z = parseFloat(partSizeZInput.value) / baseDimensions.z;
 
         selectedBridge.position.set(x, y, z);
         selectedBridge.rotation.set(
@@ -493,9 +500,9 @@ function init() {
         if (rotXVal) rotXVal.textContent = `${Math.round(rotXDeg)}°`;
         if (rotYVal) rotYVal.textContent = `${Math.round(rotYDeg)}°`;
         if (rotZVal) rotZVal.textContent = `${Math.round(rotZDeg)}°`;
-        document.getElementById('partSizeXValue').textContent = `${Math.round(axisScale.x * 100)}`;
-        document.getElementById('partSizeYValue').textContent = `${Math.round(axisScale.y * 100)}`;
-        document.getElementById('partSizeZValue').textContent = `${Math.round(axisScale.z * 100)}`;
+        document.getElementById('partSizeXValue').textContent = formatMillimeters(parseFloat(partSizeXInput.value));
+        document.getElementById('partSizeYValue').textContent = formatMillimeters(parseFloat(partSizeYInput.value));
+        document.getElementById('partSizeZValue').textContent = formatMillimeters(parseFloat(partSizeZInput.value));
 
         if (selectedBoxHelper) selectedBoxHelper.update();
         updateDimensionsUI();
@@ -684,6 +691,7 @@ function updatePlate() {
         syncKeychainRingsZPosition();
         updateKeychainPosition();
         updateDimensionsUI();
+        renderPartLists();
         return;
     }
 
@@ -740,6 +748,7 @@ function updatePlate() {
     syncKeychainRingsZPosition();
     updateKeychainPosition();
     updateDimensionsUI();
+    renderPartLists();
 }
 
 // ==========================================
@@ -903,6 +912,7 @@ function update3DScene() {
     scene.add(currentTextMesh);
 
     updatePlate();
+    renderPartLists();
 }
 
 // TTF / OTF フォントを読み込み、Three.js の Font インスタンスに変換して適用
@@ -1068,6 +1078,7 @@ function updateKeychainRingGeometry(mesh) {
 
     mesh.geometry.dispose();
     mesh.geometry = new THREE.TorusGeometry(ringRadius, tubeRadius, 16, 32);
+    mesh.userData.transformBaseDimensions = getGeometryDimensions(mesh.geometry);
 }
 
 function createKeychainRingMesh() {
@@ -1131,7 +1142,13 @@ function addBridgeCylinder() {
     cylinder.userData = {
         isBridge: true,
         baseLength: currentBridgeLength,
-        baseRadius: currentBridgeRadius
+        baseRadius: currentBridgeRadius,
+        transformAxisScale: { x: 1, y: 1, z: 1 },
+        transformBaseDimensions: {
+            x: currentBridgeLength * currentScale,
+            y: currentBridgeRadius * 2,
+            z: currentBridgeRadius * 2
+        }
     };
 
     scene.add(cylinder);
@@ -1152,7 +1169,7 @@ function loadCustomSTL(filePath) {
         });
         const mesh = new THREE.Mesh(geometry, material);
         try {
-            addCustomObject(mesh, filePath);
+            addCustomObject(mesh, filePath.split('/').pop());
         } catch (error) {
             console.error(`STLファイルの読み込みに失敗しました: ${filePath}`, error);
             showDaisyToast('STLファイルの読み込みに失敗しました。', 'error');
@@ -1218,6 +1235,8 @@ function addCustomObject(model, sourceName) {
     object.userData = {
         isCustomObj: true,
         originalZSize: size.z || 1.0,
+        originalSize: size,
+        sourceName,
         baseDepth: currentObjDepth,
         baseScale: currentObjScale,
         transformAxisScale: { x: 1, y: 1, z: 1 }
@@ -1244,7 +1263,44 @@ function updateCustomObjectScale(mesh) {
     const finalXYScale = currentScale * individualScale;
     const zScale = mesh.userData.baseDepth / mesh.userData.originalZSize;
     const axisScale = getTransformAxisScale(mesh);
+    mesh.userData.transformBaseDimensions = {
+        x: mesh.userData.originalSize.x * finalXYScale,
+        y: mesh.userData.originalSize.y * finalXYScale,
+        z: mesh.userData.baseDepth
+    };
     mesh.scale.set(finalXYScale * axisScale.x, finalXYScale * axisScale.y, zScale * axisScale.z);
+}
+
+function getGeometryDimensions(geometry) {
+    geometry.computeBoundingBox();
+    const size = new THREE.Vector3();
+    geometry.boundingBox.getSize(size);
+    return { x: size.x, y: size.y, z: size.z };
+}
+
+function formatMillimeters(value) {
+    return `${(Math.round((value + Number.EPSILON) * 10) / 10).toFixed(1)}mm`;
+}
+
+function getTransformBaseDimensions(mesh) {
+    if (mesh.userData.isBridge) {
+        mesh.userData.transformBaseDimensions = {
+            x: mesh.userData.baseLength * currentScale,
+            y: mesh.userData.baseRadius * 2,
+            z: mesh.userData.baseRadius * 2
+        };
+    } else if (mesh.userData.isCustomObj) {
+        const individualScale = mesh.userData.baseScale || currentObjScale;
+        mesh.userData.transformBaseDimensions = {
+            x: mesh.userData.originalSize.x * currentScale * individualScale,
+            y: mesh.userData.originalSize.y * currentScale * individualScale,
+            z: mesh.userData.baseDepth
+        };
+    } else if (!mesh.userData.transformBaseDimensions && mesh.geometry) {
+        mesh.userData.transformBaseDimensions = getGeometryDimensions(mesh.geometry);
+    }
+
+    return mesh.userData.transformBaseDimensions || { x: 1, y: 1, z: 1 };
 }
 
 function getTransformAxisScale(mesh) {
@@ -1293,6 +1349,11 @@ function syncBridgeZPositionAndRadius() {
             const newGeo = new THREE.CylinderGeometry(radius, radius, length, 16);
             newGeo.rotateZ(Math.PI / 2);
             item.geometry = newGeo;
+            item.userData.transformBaseDimensions = {
+                x: length,
+                y: radius * 2,
+                z: radius * 2
+            };
             applyTransformAxisScale(item);
         } else if (item.userData.isCustomObj) {
             updateCustomObjectScale(item);
@@ -1402,6 +1463,19 @@ function syncFloatingTransformPanel(mesh) {
     const sizeZVal = document.getElementById('partSizeZValue');
     const nameLabel = document.getElementById('selectedPartName');
     const axisScale = getTransformAxisScale(mesh);
+    const baseDimensions = getTransformBaseDimensions(mesh);
+
+    [
+        [sizeXInput, baseDimensions.x * axisScale.x, baseDimensions.x],
+        [sizeYInput, baseDimensions.y * axisScale.y, baseDimensions.y],
+        [sizeZInput, baseDimensions.z * axisScale.z, baseDimensions.z]
+    ].forEach(([input, size, baseSize]) => {
+        if (!input) return;
+        input.min = String(Math.max(0.01, baseSize * 0.1));
+        input.max = String(Math.max(baseSize * 3, baseSize + 0.1));
+        input.step = '0.1';
+        input.value = size;
+    });
 
     const rotXDeg = Math.round(THREE.MathUtils.radToDeg(mesh.rotation.x));
     const rotYDeg = Math.round(THREE.MathUtils.radToDeg(mesh.rotation.y));
@@ -1413,26 +1487,90 @@ function syncFloatingTransformPanel(mesh) {
     if (rotXInput) rotXInput.value = rotXDeg;
     if (rotYInput) rotYInput.value = rotYDeg;
     if (rotZInput) rotZInput.value = rotZDeg;
-    if (sizeXInput) sizeXInput.value = Math.round(axisScale.x * 100);
-    if (sizeYInput) sizeYInput.value = Math.round(axisScale.y * 100);
-    if (sizeZInput) sizeZInput.value = Math.round(axisScale.z * 100);
-
     if (posXVal) posXVal.textContent = `${mesh.position.x.toFixed(1)}mm`;
     if (posYVal) posYVal.textContent = `${mesh.position.y.toFixed(1)}mm`;
     if (posZVal) posZVal.textContent = `${mesh.position.z.toFixed(1)}mm`;
     if (rotXVal) rotXVal.textContent = `${rotXDeg}°`;
     if (rotYVal) rotYVal.textContent = `${rotYDeg}°`;
     if (rotZVal) rotZVal.textContent = `${rotZDeg}°`;
-    if (sizeXVal) sizeXVal.textContent = `${Math.round(axisScale.x * 100)}`;
-    if (sizeYVal) sizeYVal.textContent = `${Math.round(axisScale.y * 100)}`;
-    if (sizeZVal) sizeZVal.textContent = `${Math.round(axisScale.z * 100)}`;
+    if (sizeXVal) sizeXVal.textContent = formatMillimeters(baseDimensions.x * axisScale.x);
+    if (sizeYVal) sizeYVal.textContent = formatMillimeters(baseDimensions.y * axisScale.y);
+    if (sizeZVal) sizeZVal.textContent = formatMillimeters(baseDimensions.z * axisScale.z);
 
     if (nameLabel) {
         if (mesh.userData.type === 'keychainRing') nameLabel.textContent = 'キーチェーン穴';
         else if (mesh.userData.isBridge) nameLabel.textContent = 'ブリッジ円柱';
-        else if (mesh.userData.isCustomObj) nameLabel.textContent = '追加3Dパーツ';
+        else if (mesh.userData.isCustomObj) nameLabel.textContent = mesh.userData.sourceName || '追加3Dパーツ';
         else nameLabel.textContent = 'パーツ';
     }
+    renderPartLists();
+}
+
+function renderPartLists() {
+    const currentList = document.getElementById('currentPartList');
+    const addedList = document.getElementById('addedPartList');
+    const currentCount = document.getElementById('currentPartCount');
+    const addedCount = document.getElementById('addedPartCount');
+    if (!currentList || !addedList) return;
+
+    const currentParts = [];
+    if (currentTextMesh) currentParts.push({ mesh: currentTextMesh, name: '文字' });
+    if (currentPlateMesh) currentParts.push({ mesh: currentPlateMesh, name: '土台プレート' });
+
+    bridgeCylinders.forEach((mesh, index) => {
+        if (mesh.userData.isCustomObj) return;
+        const sameTypeIndex = bridgeCylinders
+            .slice(0, index + 1)
+            .filter((part) => part.userData.type === mesh.userData.type
+                && part.userData.isBridge === mesh.userData.isBridge
+                && !part.userData.isCustomObj).length;
+        const name = mesh.userData.type === 'keychainRing'
+            ? `キーチェーン穴 ${sameTypeIndex}`
+            : `ブリッジ円柱 ${sameTypeIndex}`;
+        currentParts.push({ mesh, name });
+    });
+
+    const addedParts = customObjects.map((mesh) => ({
+        mesh,
+        name: mesh.userData.sourceName || '追加3Dパーツ'
+    }));
+
+    const appendItems = (container, parts) => {
+        container.replaceChildren();
+        if (parts.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'part-list-empty';
+            empty.textContent = 'パーツはありません';
+            container.appendChild(empty);
+            return;
+        }
+
+        parts.forEach(({ mesh, name }) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'part-list-item';
+            button.classList.toggle('is-selected', mesh === selectedBridge);
+            button.setAttribute('aria-pressed', String(mesh === selectedBridge));
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'part-list-item-name';
+            nameEl.textContent = name;
+            const typeEl = document.createElement('span');
+            typeEl.className = 'part-list-item-type';
+            typeEl.textContent = mesh.userData.isCustomObj
+                ? (name.toLowerCase().endsWith('.3mf') ? '3MF' : 'STL')
+                : name === '文字' || name === '土台プレート' ? '基本' : 'パーツ';
+
+            button.append(nameEl, typeEl);
+            button.addEventListener('click', () => selectBridge(mesh));
+            container.appendChild(button);
+        });
+    };
+
+    appendItems(currentList, currentParts);
+    appendItems(addedList, addedParts);
+    if (currentCount) currentCount.textContent = String(currentParts.length);
+    if (addedCount) addedCount.textContent = String(addedParts.length);
 }
 
 function deleteSelectedBridge() {
@@ -1460,7 +1598,7 @@ function deleteSelectedBridge() {
 // 6. 3Dオブジェクト選択ブロック（クリック選択専用）
 // ==========================================
 function onPointerDown(event) {
-    // 右上フローティングパネル上の操作は3Dクリック判定から除外
+    // フローティングパネル上の操作は3Dクリック判定から除外
     if (event.target.closest('#transformFloatingPanel')) {
         return;
     }
@@ -2082,6 +2220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initUIEvents();
     initSidePanelTabs();
+    renderPartLists();
 });
 
 // ==========================================

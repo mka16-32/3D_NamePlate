@@ -109,22 +109,22 @@
                 <section class="transform-section">
                     <div class="transform-section-heading">
                         <span>サイズ</span>
-                        <span class="transform-section-unit">%</span>
+                        <span class="transform-section-unit">mm</span>
                     </div>
                     <div class="transform-axis-row">
                         <span class="transform-axis-badge axis-x">X</span>
-                        <input type="range" id="partSizeXInput" min="10" max="300" step="1" value="100" aria-label="Xサイズ" class="range range-xs range-error" />
-                        <output id="partSizeXValue" class="transform-value">100</output>
+                        <input type="range" id="partSizeXInput" min="0.1" max="300" step="0.1" value="10" aria-label="Xサイズ" class="range range-xs range-error" />
+                        <output id="partSizeXValue" class="transform-value">10.0mm</output>
                     </div>
                     <div class="transform-axis-row">
                         <span class="transform-axis-badge axis-y">Y</span>
-                        <input type="range" id="partSizeYInput" min="10" max="300" step="1" value="100" aria-label="Yサイズ" class="range range-xs range-success" />
-                        <output id="partSizeYValue" class="transform-value">100</output>
+                        <input type="range" id="partSizeYInput" min="0.1" max="300" step="0.1" value="10" aria-label="Yサイズ" class="range range-xs range-success" />
+                        <output id="partSizeYValue" class="transform-value">10.0mm</output>
                     </div>
                     <div class="transform-axis-row">
                         <span class="transform-axis-badge axis-z">Z</span>
-                        <input type="range" id="partSizeZInput" min="10" max="300" step="1" value="100" aria-label="Zサイズ" class="range range-xs range-info" />
-                        <output id="partSizeZValue" class="transform-value">100</output>
+                        <input type="range" id="partSizeZInput" min="0.1" max="300" step="0.1" value="10" aria-label="Zサイズ" class="range range-xs range-info" />
+                        <output id="partSizeZValue" class="transform-value">10.0mm</output>
                     </div>
                 </section>
             </div>
@@ -688,6 +688,22 @@
             <!-- パーツ -->
             <!-- ================================= -->
             <section class="side-tab-panel" data-side-panel="parts">
+
+                <div class="part-list-section">
+                    <div class="part-list-heading">
+                        <span>現在のパーツ</span>
+                        <span id="currentPartCount" class="part-list-count">0</span>
+                    </div>
+                    <div id="currentPartList" class="part-list-items" aria-label="現在のパーツ一覧"></div>
+                </div>
+
+                <div class="part-list-section">
+                    <div class="part-list-heading">
+                        <span>追加済みパーツ</span>
+                        <span id="addedPartCount" class="part-list-count">0</span>
+                    </div>
+                    <div id="addedPartList" class="part-list-items" aria-label="追加済みパーツ一覧"></div>
+                </div>
 
                 <!-- キーチェーン -->
                 <div id="KeychainHole" class="border-t-2 border-accent/60 pt-3">

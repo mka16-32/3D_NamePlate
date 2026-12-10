@@ -456,6 +456,84 @@ html, body {
     font-size: 0.9rem;
 }
 
+.part-list-section {
+    margin-bottom: 0.9rem;
+    padding: 0.65rem;
+    border: 1px solid oklch(var(--bc) / 0.12);
+    border-radius: 0.75rem;
+    background: oklch(var(--b1) / 0.5);
+}
+
+.part-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.part-list-count {
+    display: grid;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: oklch(var(--bc) / 0.08);
+    color: oklch(var(--bc) / 0.65);
+    font-family: ui-monospace, monospace;
+    font-size: 0.65rem;
+}
+
+.part-list-items {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.part-list-item {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid oklch(var(--bc) / 0.1);
+    border-radius: 0.5rem;
+    background: oklch(var(--b2) / 0.65);
+    color: oklch(var(--bc) / 0.85);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.part-list-item:hover,
+.part-list-item.is-selected {
+    border-color: oklch(var(--a) / 0.5);
+    background: oklch(var(--a) / 0.12);
+    color: oklch(var(--bc));
+}
+
+.part-list-item-name {
+    overflow: hidden;
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.part-list-item-type {
+    flex: 0 0 auto;
+    color: oklch(var(--bc) / 0.48);
+    font-size: 0.6rem;
+}
+
+.part-list-empty {
+    padding: 0.45rem 0.2rem;
+    color: oklch(var(--bc) / 0.45);
+    font-size: 0.68rem;
+}
+
 .transform-panel {
     width: min(21rem, calc(100vw - 1.5rem));
     max-height: calc(100% - 1.5rem);
@@ -573,7 +651,7 @@ html, body {
 
 .transform-axis-row {
     display: grid;
-    grid-template-columns: 1.35rem minmax(0, 1fr) 3.25rem;
+    grid-template-columns: 1.35rem minmax(0, 1fr) 4rem;
     align-items: center;
     gap: 0.5rem;
     min-height: 1.4rem;
